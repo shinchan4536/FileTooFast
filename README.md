@@ -1,0 +1,139 @@
+<div align="center">
+  <img src="assets/filetoofast-icon.png" alt="FileTooFast app icon" width="150" />
+  <h1>FileTooFast</h1>
+  <p><strong>Fast, local-network file sharing from your Android phone to any device with a web browser.</strong></p>
+  <p>
+    <a href="https://github.com/shinchan4536/FileTooFast/releases/latest"><strong>Download the latest APK</strong></a>
+    ·
+    <a href="https://github.com/shinchan4536/FileTooFast/releases">All releases</a>
+  </p>
+</div>
+
+---
+
+FileTooFast turns an Android phone into a small, PIN-protected web server on your local network. Connect another device to the same Wi-Fi network or phone hotspot, open the address shown by FileTooFast in a browser, enter the PIN, and access the selected shared folder.
+
+**No receiver-side FileTooFast installation is required.** A modern browser such as Chrome, Edge, Firefox or Safari is enough for browsing and downloading files. Media playback depends on the browser's supported formats and codecs.
+
+> **Current build:** 1.6.3 (version code 10)  
+> **Android minimum:** Android 8.0 (API 26)  
+> **Application ID:** `com.jagan.phonefileserver`  
+> **Build type:** The APK provided with this project is a debug-signed test build, not a Play Store or production-signed release.
+
+## Download and install
+
+1. Open the project's [Releases page](https://github.com/shinchan4536/FileTooFast/releases).
+2. Open the latest release and download **`FileTooFast-v1.6.3.apk`** (or the APK attached to the newest release).
+3. On your Android phone, open the downloaded APK.
+4. If Android asks, allow your browser or file manager to **Install unknown apps** for this installation. Android may show a security warning because the APK is installed outside Google Play; continue only if you trust the source and have downloaded it from this project's official Releases page.
+5. Install and open FileTooFast.
+6. Grant the storage access requested by the app so it can read the folder you choose. Allow notifications when prompted so Android can show the server's foreground-service notification.
+
+### Device compatibility
+
+- Android 8.0 (API 26) or newer.
+- The current APK includes native libraries for **64-bit ARM (`arm64-v8a`)** and **64-bit x86 (`x86_64`)** devices. It does not include 32-bit ARM (`armeabi-v7a`) native libraries.
+- Because this is a debug-signed build, a later APK produced by a different GitHub Actions runner may have a different debug signing key. Android may refuse to install it as an update over an older build. If that happens, uninstall the old build and install the new one; this removes the app's local settings.
+- The receiver can be a phone, tablet or computer with a compatible web browser.
+
+## Quick start
+
+### On the Android phone (the sender)
+
+1. Connect the phone to a Wi-Fi network. Alternatively, turn on the phone's hotspot and connect the receiving device to it.
+2. Open FileTooFast.
+3. Grant the requested storage permission if it has not already been granted.
+4. Tap **Choose Folder** and select the folder you want to share.
+5. Tap **Start Server**.
+6. Keep the displayed **connection address** and **8-digit access PIN** available. The server uses port `8000`.
+
+### On the receiving device
+
+1. Connect to the **same Wi-Fi network or phone hotspot** as the Android phone.
+2. Open a browser.
+3. Enter the complete address displayed in FileTooFast. It will look similar to `http://192.168.1.10:8000` (your address will be different).
+4. Enter the 8-digit PIN shown in the Android app.
+5. Browse the shared folder and open or download the files you need.
+
+When finished, return to FileTooFast and tap **Stop Server**. Do not share the address or PIN with people you do not trust.
+
+## What can FileTooFast do?
+
+- **Browser-based access:** Browse the selected phone folder from another device without installing a second app.
+- **Individual downloads:** Download files directly from the shared folder.
+- **Folder downloads:** Download a folder as a ZIP archive. The receiving device must extract the ZIP to use the files as a normal folder.
+- **Media streaming:** Play supported audio and video in the browser while data is streamed from the phone. Playback, seeking and codec support depend on the browser and media format.
+- **External subtitles:** Select `.srt` or `.vtt` subtitle files from the shared folder, or choose a subtitle file from the receiving device. The subtitle filename does not have to match the video filename.
+- **Embedded text subtitles:** The app can inspect and extract supported embedded text subtitle tracks (for example SubRip, ASS/SSA and MP4 timed text) for browser playback.
+- **Browser-compatible playback option:** If Chrome cannot play the original audio codec, use **Try Browser-Compatible Playback** in the player. Audio-only files are converted to MP3; for video, the video stream is copied and the audio is converted to AAC. The original media file is not modified.
+- **PIN-protected access:** The browser asks for the PIN generated by the Android app.
+- **Background server:** A foreground service keeps the server running while you switch away from the app; Android displays a notification while it is active.
+- **Read-only sharing:** The browser can view and download files. It cannot upload, delete, rename or modify files on the phone.
+- **Local-network transfer:** Files are served from the Android phone over the local network; no cloud storage account is used.
+
+### Media and subtitle notes
+
+- Browser playback is not universal. The browser must support the video's container, video codec and audio codec.
+- Chrome may block autoplay with sound. Open the player and press its Play button. If the original audio does not work, try **Try Browser-Compatible Playback**.
+- The compatibility conversion creates a temporary copy in the phone's app cache. Video conversion can require free storage roughly comparable to the source video size and may take time. Keep FileTooFast running until it finishes.
+- Supported embedded **text** subtitle tracks can be extracted. Image-based subtitles such as PGS and VobSub are not currently rendered as browser captions. Use an external SRT/VTT file for those videos.
+- Subtitle and playback conversion support varies by media file and browser. A conversion option does not guarantee that every unusual codec will play.
+
+## Network and privacy
+
+- The phone and receiving device must be on the same reachable local network. Some public Wi-Fi networks enable client isolation and prevent devices from connecting to one another.
+- A phone hotspot can be used instead of a Wi-Fi router: connect the receiving device to the phone's hotspot, then start FileTooFast.
+- The app uses **HTTP on the local network**, not HTTPS. The PIN gates access, but the connection is not encrypted. Someone with the ability to monitor the local network may be able to observe traffic, including the PIN and transferred files.
+- Use FileTooFast only on a trusted private network or your own hotspot. Do not expose port `8000` to the public internet, configure router port forwarding for it, or use an untrusted public Wi-Fi network for sensitive files.
+- The app shares the folder selected by the user and serves it read-only. Stop the server when sharing is complete.
+
+## Troubleshooting
+
+| Problem | What to try |
+|---|---|
+| The browser cannot open the address | Check that both devices are on the same Wi-Fi/hotspot, the FileTooFast server is running, and the full address including `:8000` was entered. A VPN, firewall or Wi-Fi client isolation can block local connections. |
+| The PIN is rejected | Use the current PIN displayed in FileTooFast. Stop and restart the server if you need a fresh session/PIN. |
+| A folder is empty or inaccessible | Check that the correct folder was selected and that FileTooFast has the requested all-files/storage access. |
+| Android stops the server | Keep the foreground-service notification enabled. Some device manufacturers apply additional battery restrictions; allow FileTooFast to run without battery optimization if your phone requires it. |
+| Chrome plays video without sound | Press Play manually, then try **Try Browser-Compatible Playback**. The original audio codec may not be supported by Chrome. |
+| Embedded subtitles do not appear | Confirm the file contains a supported text subtitle track. PGS/VobSub image subtitles are not supported as text captions. Alternatively, choose an external `.srt` or `.vtt` file. |
+| Android says the app cannot be installed | Confirm Android 8.0+ and a supported 64-bit device. If another debug-signed build is installed, an APK signed with a different debug key may not update it; uninstalling the old copy may be required (this removes its app data/settings). |
+
+## Build from source
+
+The repository includes the Android project and a GitHub Actions workflow.
+
+1. Fork or clone this repository.
+2. Open the repository's **Actions** tab and enable workflows if GitHub asks.
+3. Push a commit to the `main` branch, or manually run **Build Phone File Server APK** with **Run workflow**.
+4. Open the completed workflow run.
+5. Under **Artifacts**, download `PhoneFileServer-debug-apk` and extract `app-debug.apk`.
+
+The current workflow builds a **debug APK** and retains the workflow artifact for 14 days. For a stable public download, attach a renamed APK such as `FileTooFast-v1.6.3.apk` to a GitHub Release; do not rely on the temporary Actions artifact as the permanent download link.
+
+### Create a public GitHub Release
+
+1. Create a public GitHub repository named `FileTooFast` and upload the contents of this project folder.
+2. In the repository, open **Releases** → **Draft a new release**.
+3. Create tag `v1.6.3`, with target branch `main`.
+4. Set the release title to `FileTooFast v1.6.3`.
+5. Attach `FileTooFast-v1.6.3.apk` and the provided SHA-256 checksum file.
+6. Publish the release. The README's download links use the placeholder `shinchan4536`; replace it with your GitHub username before publishing if you want those links to resolve directly.
+
+## Project details
+
+- **App:** FileTooFast
+- **Package / application ID:** `com.jagan.phonefileserver`
+- **Version in source:** `1.6.3` (version code `10`)
+- **Android language:** Kotlin
+- **HTTP server:** NanoHTTPD
+- **Media processing:** FFmpegKit-compatible Android dependency for media compatibility and subtitle extraction
+- **Build:** Gradle, Android Gradle Plugin, Kotlin, GitHub Actions
+
+## License and third-party components
+
+No project-wide open-source license has been selected in this repository yet. Until the author adds a license, the source code is publicly viewable but should not be assumed to be licensed for reuse, redistribution or modification. The APK also bundles third-party libraries with their own license terms; third-party license notices are packaged inside the APK. Review those notices and the applicable dependency terms before redistributing modified builds.
+
+---
+
+**FileTooFast** — share from your phone, receive in a browser.
