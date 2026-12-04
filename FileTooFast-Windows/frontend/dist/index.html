@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FileTooFast — Transfer Hub</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div>
+        <div class="eyebrow">FILETOOFAST</div>
+        <h1>Transfer Hub</h1>
+      </div>
+      <span id="statusPill" class="status-pill offline">
+        <span class="dot"></span>
+        <span id="statusText">OFFLINE</span>
+      </span>
+    </header>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <!-- VIEW 1: START SCREEN (ONLY VIEW SHOWN BEFORE SERVER STARTS) -->
+    <main id="startView" class="view">
+      <section class="card hero-card">
+        <div class="hero-icon">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <h2 class="hero-title">Ready to transfer.</h2>
+        <p class="hero-sub">Share files, raw folders, or stream videos over local Wi-Fi. Start the server to choose Browser or FTP mode.</p>
+
+        <div class="folder-picker-box">
+          <div class="folder-row">
+            <div class="folder-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+              </svg>
+            </div>
+            <div class="folder-meta">
+              <div id="startFolderName" class="folder-name">No drive or folder selected</div>
+              <div id="startFolderPath" class="folder-path">Pick a drive below or choose a folder</div>
+            </div>
+          </div>
+          <div id="drivesRow" class="drives-row"></div>
+          <button id="pickFolderBtn" class="btn-dark" type="button">CHOOSE SPECIFIC FOLDER</button>
+        </div>
+
+        <button id="startBtn" class="btn-primary" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+          <span id="startBtnText">START SERVER</span>
+        </button>
+
+        <div id="ffmpegLine" class="hint-line">Checking media engine...</div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: LIVE VIEW (SHOWN ONLY AFTER CLICKING START SERVER) -->
+    <main id="liveView" class="view hidden">
+      <!-- Compact Active Server Bar -->
+      <section class="card live-bar">
+        <div class="live-meta">
+          <div class="live-folder" id="liveFolderName">Shared Folder</div>
+          <div class="live-adapter" id="liveAdapter">Local LAN</div>
+        </div>
+        <div class="live-actions">
+          <button id="switchIpBtn" class="mini-btn hidden" type="button">SWITCH IP</button>
+          <button id="stopBtn" class="mini-btn danger" type="button">STOP</button>
+        </div>
+      </section>
+
+      <div id="restrictedHint" class="notice-banner hidden"></div>
+
+      <!-- 2-OPTION METHOD CHOOSER -->
+      <section class="method-section pop-in">
+        <div id="methodPrompt" class="section-label">CHOOSE TRANSFER METHOD</div>
+        <div class="method-grid">
+          <button id="pickBrowserBtn" class="method-card" type="button">
+            <div class="method-top">
+              <span class="method-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+              </span>
+              <span class="method-badge">PORT 8000</span>
+            </div>
+            <div class="method-title">Browser Method</div>
+            <div class="method-desc">Stream videos (audio &amp; subtitles), grab single files, or direct folder save in Chrome/Edge.</div>
+          </button>
+
+          <button id="pickFtpBtn" class="method-card" type="button">
+            <div class="method-top">
+              <span class="method-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                </svg>
+              </span>
+              <span class="method-badge">PORT 2121</span>
+            </div>
+            <div class="method-title">FTP Method</div>
+            <div class="method-desc">Fastest for whole folders &amp; game files. 0s finalizing, raw files, no ZIP overhead.</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- OPTION 1 DETAIL: BROWSER METHOD -->
+      <section id="browserPanel" class="card detail-panel pop-in hidden">
+        <div class="card-head">
+          <span class="label">BROWSER CONNECTION</span>
+          <span class="tag">HTTP · VIDEO STREAMING READY</span>
+        </div>
+
+        <div id="qrBox" class="qr-box">
+          <img id="qrImg" alt="Scan to connect">
+          <div class="qr-caption">
+            <strong>Mobile Quick Connect</strong><br>
+            Scan with your phone camera to connect instantly — no IP or PIN typing needed.
+          </div>
+        </div>
+
+        <div class="copy-field">
+          <div class="copy-field-meta">
+            <span class="field-k">BROWSER ADDRESS</span>
+            <span id="httpAddr" class="field-v mono">http://...</span>
+          </div>
+          <button id="copyHttpBtn" class="mini-btn" type="button">COPY</button>
+        </div>
+
+        <div class="copy-field">
+          <div class="copy-field-meta">
+            <span class="field-k">ACCESS PIN</span>
+            <span id="browserPinVal" class="field-v mono pin-dots">••••••••</span>
+          </div>
+          <div class="field-btns">
+            <button id="browserPinToggle" class="mini-btn ghost" type="button">SHOW</button>
+            <button id="browserPinCopy" class="mini-btn" type="button">COPY</button>
+          </div>
+        </div>
+
+        <div class="device-tabs">
+          <button id="browserTabPc" class="dev-tab active" type="button">Laptop / PC</button>
+          <button id="browserTabMobile" class="dev-tab" type="button">Mobile</button>
+        </div>
+
+        <!-- Browser: Laptop / PC Instructions -->
+        <div id="browserPcGuide" class="guide-body">
+          <ol class="steps">
+            <li>Connect both PCs to the same Wi-Fi (or this PC's <strong>5 GHz Mobile Hotspot</strong> for max speed).</li>
+            <li>Open <strong>Chrome</strong> or <strong>Edge</strong> on the other PC, paste the Browser Address above, and enter the 8-digit PIN.</li>
+            <li>Click <strong>PLAY</strong> on videos to stream with audio/subtitles, click any file to download, or click <strong>SAVE AS FOLDER</strong> for zero-ZIP folder transfers.</li>
+          </ol>
+
+          <div class="flag-box">
+            <div class="flag-title">One-Time Setup for Chrome / Edge Direct Folder Save</div>
+            <p class="flag-sub">Required only once per receiving PC so Chrome allows direct folder writes on a local <code>http://</code> IP:</p>
+
+            <div class="copy-field compact">
+              <div class="copy-field-meta">
+                <span class="field-k">1. COPY &amp; OPEN FLAG LINK IN A NEW TAB</span>
+                <span id="flagUrlVal" class="field-v mono small">chrome://flags/#unsafely-treat-insecure-origin-as-secure</span>
+              </div>
+              <button id="copyFlagBtn" class="mini-btn" type="button">COPY LINK</button>
+            </div>
+
+            <div class="copy-field compact">
+              <div class="copy-field-meta">
+                <span class="field-k">2. COPY &amp; PASTE THIS LOCAL IP INTO THE FLAG BOX</span>
+                <span id="localOriginVal" class="field-v mono small">http://...</span>
+              </div>
+              <button id="copyOriginBtn" class="mini-btn" type="button">COPY IP</button>
+            </div>
+
+            <div class="flag-foot">Switch the flag dropdown to <strong>Enabled</strong>, click <strong>Relaunch</strong>, and return to FileTooFast. (For Edge, replace <code>chrome://</code> with <code>edge://</code>.)</div>
+          </div>
+        </div>
+
+        <!-- Browser: Mobile Instructions -->
+        <div id="browserMobileGuide" class="guide-body hidden">
+          <ol class="steps">
+            <li>Connect your phone to the same Wi-Fi or this PC's <strong>5 GHz Mobile Hotspot</strong>.</li>
+            <li>Scan the <strong>QR code</strong> above with your phone camera (opens straight into your files without entering the PIN).</li>
+            <li>Tap <strong>PLAY</strong> on any video to stream with selectable audio &amp; subtitles, or tap any file to download directly.</li>
+          </ol>
+          <div class="tip-row">
+            <span>Transferring a large folder to Android? FTP skips Chrome's finalizing delay completely.</span>
+            <button id="jumpToFtpBtn" class="mini-btn" type="button">USE FTP</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPTION 2 DETAIL: FTP METHOD -->
+      <section id="ftpPanel" class="card detail-panel pop-in hidden">
+        <div class="card-head">
+          <span class="label">FTP CONNECTION DETAILS</span>
+          <span class="tag">RAW FOLDERS · 0S FINALIZING</span>
+        </div>
+
+        <div class="copy-field">
+          <div class="copy-field-meta">
+            <span class="field-k">FTP ADDRESS (PC EXPLORER / FINDER)</span>
+            <span id="ftpUrlVal" class="field-v mono">ftp://...</span>
+          </div>
+          <button id="copyFtpUrlBtn" class="mini-btn" type="button">COPY</button>
+        </div>
+
+        <div class="kv-grid">
+          <div class="copy-field compact">
+            <div class="copy-field-meta">
+              <span class="field-k">HOST / IP</span>
+              <span id="ftpHostVal" class="field-v mono small">192.168.x.x</span>
+            </div>
+            <button id="copyFtpHostBtn" class="mini-btn" type="button">COPY</button>
+          </div>
+
+          <div class="copy-field compact">
+            <div class="copy-field-meta">
+              <span class="field-k">PORT</span>
+              <span class="field-v mono small">2121</span>
+            </div>
+            <button id="copyFtpPortBtn" class="mini-btn" type="button">COPY</button>
+          </div>
+
+          <div class="copy-field compact">
+            <div class="copy-field-meta">
+              <span class="field-k">USERNAME</span>
+              <span class="field-v mono small">filetoofast</span>
+            </div>
+            <button id="copyFtpUserBtn" class="mini-btn" type="button">COPY</button>
+          </div>
+
+          <div class="copy-field compact">
+            <div class="copy-field-meta">
+              <span class="field-k">PASSWORD (PIN)</span>
+              <span id="ftpPinVal" class="field-v mono small">••••••••</span>
+            </div>
+            <div class="field-btns">
+              <button id="ftpPinToggle" class="mini-btn ghost" type="button">SHOW</button>
+              <button id="ftpPinCopy" class="mini-btn" type="button">COPY</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="device-tabs">
+          <button id="ftpTabMobile" class="dev-tab active" type="button">Mobile (CX File Explorer)</button>
+          <button id="ftpTabPc" class="dev-tab" type="button">Laptop / PC</button>
+        </div>
+
+        <!-- FTP: Mobile (CX File Explorer) Instructions -->
+        <div id="ftpMobileGuide" class="guide-body">
+          <ol class="steps">
+            <li>Download <strong>CX File Explorer</strong> (free) from the Google Play Store on your Android phone.</li>
+            <li>Connect your phone to the same Wi-Fi or this PC's <strong>5 GHz Mobile Hotspot</strong>.</li>
+            <li>Open <strong>CX File Explorer</strong> → tap <strong>Network</strong> → tap <strong>+ New location</strong> → tap <strong>Remote</strong> → select <strong>FTP</strong>.</li>
+            <li>Enter the <strong>Host</strong>, <strong>Port (2121)</strong>, <strong>Username (filetoofast)</strong>, and <strong>Password (8-digit PIN)</strong> from above, then tap <strong>OK</strong>.</li>
+            <li>Long-press any folder → tap <strong>Copy</strong> → open <strong>Main storage</strong> → tap <strong>Paste</strong>. Transfers straight to storage with zero ZIP and 0s finalizing.</li>
+          </ol>
+        </div>
+
+        <!-- FTP: Laptop / PC Instructions -->
+        <div id="ftpPcGuide" class="guide-body hidden">
+          <ol class="steps">
+            <li><strong>Windows:</strong> Open <strong>File Explorer</strong>, click the top address bar, paste the <strong>FTP Address</strong> above, and press <strong>Enter</strong>.</li>
+            <li><strong>macOS:</strong> Open <strong>Finder</strong>, press <strong>Cmd + K</strong>, paste the <strong>FTP Address</strong>, and click <strong>Connect</strong>.</li>
+            <li>Sign in using username <code>filetoofast</code> and your 8-digit PIN, then drag and drop full folders (including <code>.exe</code>, <code>.dll</code>, and <code>.ini</code>) directly.</li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">FILETOOFAST · LOCAL WI-FI · READ-ONLY SHARING</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

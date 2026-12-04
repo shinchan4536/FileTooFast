@@ -1,0 +1,77 @@
+name: Build FileTooFast Windows Desktop App
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'FileTooFast-Windows/**'
+      - '.github/workflows/build-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build FileTooFast.exe (Go + Wails)
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download hls.min.js for offline embedding
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path FileTooFast-Windows\internal\server\assets | Out-Null
+          $dest = "FileTooFast-Windows\internal\server\assets\hls.min.js"
+          try {
+            Invoke-WebRequest -Uri "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js" -OutFile $dest -UseBasicParsing
+          } catch {
+            Invoke-WebRequest -Uri "https://unpkg.com/hls.js@1.5.18/dist/hls.min.js" -OutFile $dest -UseBasicParsing
+          }
+          if ((Get-Item $dest).Length -lt 100000) {
+            throw "Downloaded hls.min.js is unexpectedly small"
+          }
+
+      - name: Set up Go 1.24
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Install Wails v2 CLI
+        shell: pwsh
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+
+      - name: Build FileTooFast.exe
+        shell: pwsh
+        working-directory: FileTooFast-Windows
+        run: |
+          go mod tidy
+          wails build -clean -platform windows/amd64
+          if (-not (Test-Path "build\bin\FileTooFast.exe")) {
+            throw "FileTooFast.exe was not generated"
+          }
+
+      - name: Bundle FFmpeg + FFprobe (Essentials)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist\FileTooFast\bin | Out-Null
+          Copy-Item "FileTooFast-Windows\build\bin\FileTooFast.exe" "dist\FileTooFast\FileTooFast.exe" -Force
+          $zipPath = "$env:TEMP\ffmpeg.zip"
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile $zipPath -UseBasicParsing
+          $extractDir = "$env:TEMP\ffmpeg-extract"
+          Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+          $ffmpegExe = Get-ChildItem -Path $extractDir -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
+          $ffprobeExe = Get-ChildItem -Path $extractDir -Recurse -Filter "ffprobe.exe" | Select-Object -First 1
+          if (-not $ffmpegExe -or -not $ffprobeExe) { throw "FFmpeg/FFprobe were not found in the downloaded package" }
+          Copy-Item $ffmpegExe.FullName "dist\FileTooFast\bin\ffmpeg.exe" -Force
+          Copy-Item $ffprobeExe.FullName "dist\FileTooFast\bin\ffprobe.exe" -Force
+          Compress-Archive -Path "dist\FileTooFast\*" -DestinationPath "dist\FileTooFast-Windows.zip" -Force
+
+      - name: Upload Windows Desktop App Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileTooFast-Windows-App
+          path: dist/FileTooFast-Windows.zip
+          if-no-files-found: error
+          retention-days: 14

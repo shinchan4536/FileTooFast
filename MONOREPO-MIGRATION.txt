@@ -1,0 +1,15 @@
+FileTooFast monorepo layout
+
+Copy the contents of this ZIP into the root of your existing local GitHub clone.
+Do not replace or delete the hidden .git directory.
+
+This package provides:
+- FileTooFast-Android/ (Android Gradle project)
+- FileTooFast-Windows/ (Go/Wails project)
+- .github/workflows/build-android.yml (builds only the Android project)
+- .github/workflows/build-windows.yml (builds only the Windows project)
+- README.md (root project landing page)
+
+After verifying the new folders, remove obsolete Android source files that were previously in the repository root: app/, build.gradle.kts, gradle.properties, and settings.gradle.kts. Keep root assets/, docs/ and .gitignore if they are still used by the repository.
+
+Existing .github/workflows files not named build-android.yml or build-windows.yml are not included in this package. Preserve any additional workflows you still need.

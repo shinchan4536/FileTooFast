@@ -1,0 +1,650 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>__TITLE__ · FileTooFast</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#000;color:#f4f8f5;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:940px;margin:0 auto;padding:24px 18px 42px}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.eyebrow{color:#00e676;font-size:11px;font-weight:800;letter-spacing:.15em;margin-bottom:6px}
+h1{margin:0;font-size:26px;overflow-wrap:anywhere}
+.top-actions{display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:#0a301e;border:1px solid #272f2a;color:#00e676;font-size:11px;font-weight:800;letter-spacing:.08em}
+.dot{width:8px;height:8px;border-radius:50%;background:#00e676}
+.logout{padding:8px 13px;border-radius:999px;background:#181c19;border:1px solid #272f2a;color:#b1bcb4;font-size:12px;font-weight:700;text-decoration:none}
+.logout:hover{border-color:#ff5252;color:#ff7777}
+.card{background:#0f1110;border:1px solid #272f2a;border-radius:20px;padding:18px;margin-bottom:16px}
+.crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:14px;font-size:13px}
+.crumb{color:#b1bcb4;text-decoration:none;padding:5px 10px;border-radius:9px;background:#181c19;border:1px solid #272f2a}
+.crumb.current{color:#00e676;background:#0a301e;border-color:#1e4a33;font-weight:700}
+.sep{color:#5b6960}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 200px;padding:12px 14px;border-radius:12px;border:1px solid #2d3831;background:#080a08;color:#fff;font-size:14px;outline:none}
+.search:focus{border-color:#00e676}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.act-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 14px;border-radius:12px;font-size:12px;font-weight:800;letter-spacing:.04em;text-decoration:none;white-space:nowrap;cursor:pointer;border:1px solid transparent}
+.btn-green{background:#00e676;color:#001b0c}
+.btn-green:hover{background:#1aff8c}
+.btn-green:disabled{opacity:.55;cursor:wait}
+.btn-soft{background:#0a301e;border-color:#1e4a33;color:#00e676}
+.btn-soft:hover{background:#10442b}
+.btn-dark{background:#181c19;border-color:#2c3630;color:#d6e0d9}
+.btn-dark:hover{border-color:#00e676;color:#00e676}
+.cond-panel{margin-top:14px;padding:16px;border-radius:15px;background:#0b0f0d;border:1px solid #2a3a30}
+.cond-panel.warn{border-color:#5a4618;background:#141108}
+.cond-title{font-size:13.5px;font-weight:800;margin:0 0 6px;color:#00e676}
+.cond-panel.warn .cond-title{color:#ffd54f}
+.cond-desc{font-size:12.5px;color:#b8c4bc;line-height:1.5;margin:0 0 12px}
+.step-list{margin:0 0 12px;padding-left:18px;font-size:12.5px;color:#d2dcd5;line-height:1.6}
+.code-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}
+.code-pill{padding:8px 11px;border-radius:9px;background:#050706;border:1px solid #2d3b33;color:#00e676;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;user-select:all;overflow-wrap:anywhere}
+.mini-copy{padding:8px 12px;border-radius:9px;border:1px solid #2d3b33;background:#181c19;color:#f4f8f5;font-size:11.5px;font-weight:800;cursor:pointer}
+.mini-copy:hover{border-color:#00e676;color:#00e676}
+.mini-copy.copied{border-color:#00e676;background:#0a301e;color:#00e676}
+.copy-msg{margin:8px 0 12px;padding:9px 12px;border-radius:10px;background:#082416;border:1px solid #1e5739;color:#7df2b2;font-size:12px;font-weight:700;line-height:1.45}
+.step-card{padding:11px 13px;border-radius:11px;background:#070a08;border:1px solid #202c25;margin-bottom:10px}
+.step-head{font-size:12.5px;font-weight:800;color:#eef5f0;margin-bottom:6px}
+.step-num{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;border-radius:50%;background:#00e676;color:#001b0c;font-size:11px;font-weight:900}
+.prog-wrap{margin-top:14px;padding:14px;border-radius:14px;background:#090d0b;border:1px solid #24382c}
+.prog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;font-weight:700;margin-bottom:8px}
+.prog-bar-bg{height:9px;border-radius:999px;background:#1a221d;overflow:hidden}
+.prog-bar-fill{height:100%;width:0%;background:#00e676;transition:width .18s}
+.prog-meta{margin-top:8px;font-size:12px;color:#93a499;overflow-wrap:anywhere}
+.hidden{display:none !important}
+.list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#829187}
+.file-list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;border-radius:14px;background:#141816;border:1px solid #222a25;color:#f4f8f5;text-decoration:none}
+.row:hover{background:#1a201d;border-color:#2d523d}
+.row-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:11px 13px;color:inherit;text-decoration:none}
+.row>span.icon-box{margin-left:13px}.row>span.item-main{padding:11px 12px}.row>span.action-pill{margin-right:13px}
+.icon-box{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center}
+.folder-icon{background:#0a301e;color:#00e676}.file-icon{background:#1d2320;color:#b1bcb4}.parent-icon{background:#1d2320;color:#00e676}
+.item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.item-name{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.item-sub{font-size:12px;color:#829187}
+.action-pill{padding:6px 10px;border-radius:9px;font-size:11px;font-weight:800;background:#181c19;border:1px solid #272f2a;color:#b1bcb4}
+.play-pill{margin-right:12px;padding:7px 12px;border-radius:9px;font-size:11px;font-weight:800;background:#0a301e;border:1px solid #1e4a33;color:#00e676;text-decoration:none}
+.play-pill:hover{background:#00e676;color:#001b0c}
+.foot{text-align:center;color:#5b6960;font-size:11px;font-weight:700;letter-spacing:.08em;margin-top:16px}
+@media(max-width:640px){.btn-group{width:100%}.act-btn{flex:1 1 auto}.action-pill{display:none}}
+</style></head><body><div class="wrap">
+<header class="topbar"><div><div class="eyebrow">FILETOOFAST</div><h1>__TITLE__</h1></div>
+<div class="top-actions"><span class="pill"><span class="dot"></span>LOCAL · READ-ONLY</span><a class="logout" href="/logout">Sign out</a></div></header>
+
+<section class="card">
+  <nav class="crumbs">__CRUMBS__</nav>
+  <div class="toolbar">
+    <input id="q" class="search" type="search" placeholder="Filter files and folders..." autocomplete="off">
+    <div class="btn-group">
+      <button id="saveFolderBtn" class="act-btn btn-green" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><line x1="12" y1="11" x2="12" y2="17"/><polyline points="9 14 12 17 15 14"/></svg>SAVE AS FOLDER</button>
+      <a class="act-btn btn-soft" href="?download_zip=1"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>DOWNLOAD AS ZIP</a>
+      <button id="rawSyncBtn" class="act-btn btn-dark" type="button">RAW FOLDER (ALL FILES)</button>
+    </div>
+  </div>
+  <!-- Conditional UI panel: hidden by default, only appears when needed -->
+  <div id="condPanel" class="cond-panel hidden"></div>
+  <!-- Direct Folder Save Progress -->
+  <div id="progWrap" class="prog-wrap hidden">
+    <div class="prog-head"><span id="progTitle">Preparing direct folder save...</span><span id="progSpeed"></span></div>
+    <div class="prog-bar-bg"><div id="progFill" class="prog-bar-fill"></div></div>
+    <div id="progMeta" class="prog-meta"></div>
+  </div>
+</section>
+
+<section class="card"><div class="list-head"><span>CONTENTS</span><span>__SUMMARY__</span></div><div class="file-list">__ROWS__</div></section>
+<div class="foot">FILETOOFAST · KERNEL ZERO-COPY LOCAL TRANSFERS</div></div>
+
+<script>
+(function(){
+  var q = document.getElementById('q');
+  var rows = document.querySelectorAll('.file-row');
+  if (q) {
+    q.addEventListener('input', function(){
+      var v = q.value.trim().toLowerCase();
+      rows.forEach(function(r){
+        r.style.display = !v || (r.getAttribute('data-name') || '').indexOf(v) !== -1 ? '' : 'none';
+      });
+    });
+  }
+
+  var saveFolderBtn = document.getElementById('saveFolderBtn');
+  var rawSyncBtn = document.getElementById('rawSyncBtn');
+  var condPanel = document.getElementById('condPanel');
+  var progWrap = document.getElementById('progWrap');
+  var progTitle = document.getElementById('progTitle');
+  var progSpeed = document.getElementById('progSpeed');
+  var progFill = document.getElementById('progFill');
+  var progMeta = document.getElementById('progMeta');
+
+  var cachedManifest = null;
+  var transferBusy = false;
+
+  function fmtBytes(b){
+    if (b < 1024) return b + ' B';
+    var u = ['KB','MB','GB','TB'], v = b, i = -1;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return v.toFixed(1) + ' ' + u[i];
+  }
+
+  function escHtml(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function hideCond(){
+    condPanel.classList.add('hidden');
+    condPanel.classList.remove('warn');
+    condPanel.innerHTML = '';
+  }
+
+  function copyStr(txt, btn, msgText){
+    var done = function(){
+      if (btn) {
+        if (!btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
+        btn.textContent = 'COPIED ✓';
+        btn.classList.add('copied');
+        clearTimeout(btn._cpTimer);
+        btn._cpTimer = setTimeout(function(){
+          btn.textContent = btn.getAttribute('data-label') || 'COPY';
+          btn.classList.remove('copied');
+        }, 2200);
+      }
+      var msgBox = document.getElementById('copyMsgBox');
+      if (msgBox && msgText) {
+        msgBox.textContent = msgText;
+        msgBox.classList.remove('hidden');
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(function(){ fallbackCopy(txt, done); });
+    } else {
+      fallbackCopy(txt, done);
+    }
+  }
+
+  function fallbackCopy(txt, cb){
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    ta.remove();
+    if (cb) cb();
+  }
+
+  async function scanFolder(){
+    if (cachedManifest) return cachedManifest;
+    var res = await fetch('?manifest=1', { cache: 'no-store' });
+    if (!res.ok) throw new Error('Could not scan folder contents');
+    cachedManifest = await res.json();
+    return cachedManifest;
+  }
+
+  function isChromiumBrowser(){
+    var ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return false;
+    return /Chrome|Chromium|Edg\//i.test(ua) && !/Firefox|FxiOS/i.test(ua);
+  }
+
+  function showChromeOriginSteps(manifest){
+    var origin = window.location.origin;
+    var isEdge = /Edg\//i.test(navigator.userAgent || '');
+    var browserName = isEdge ? 'Edge' : 'Chrome';
+    var flagUrl = isEdge
+      ? 'edge://flags/#unsafely-treat-insecure-origin-as-secure'
+      : 'chrome://flags/#unsafely-treat-insecure-origin-as-secure';
+
+    var extraRestrictedNote = '';
+    if (manifest && manifest.hasRestricted) {
+      extraRestrictedNote = '<p class="cond-desc" style="color:#ffd54f"><strong>Note:</strong> This folder contains ' + manifest.restrictedCount + ' system/game file(s) (' + escHtml(manifest.restrictedExts.join(', ')) + '). Direct Folder Save will stream all allowed files straight to disk and auto-bundle any file ' + browserName + ' blocks — or use <strong>Windows Raw Sync</strong> below for 100% raw copy.</p>';
+    }
+
+    condPanel.classList.remove('hidden');
+    condPanel.classList.toggle('warn', !!(manifest && manifest.hasRestricted));
+    condPanel.innerHTML =
+      '<div class="cond-title">One-Time Setup Before Direct Folder Transfer</div>' +
+      '<p class="cond-desc">Do this <strong>only once</strong> on this PC to allow ' + browserName + ' to save folders directly without ZIP. After you relaunch, <strong>these instructions will not appear again</strong>.</p>' +
+      '<div class="step-card">' +
+        '<div class="step-head"><span class="step-num">1</span>Open the ' + browserName + ' flag page in a new tab</div>' +
+        '<div class="code-row" style="margin:4px 0 0"><span class="code-pill">' + escHtml(flagUrl) + '</span><button id="cpFlagBtn" class="mini-copy" type="button">COPY FLAG URL</button></div>' +
+      '</div>' +
+      '<div class="step-card">' +
+        '<div class="step-head"><span class="step-num">2</span>Paste this PC address into the flag box, set to <strong>Enabled</strong>, and click <strong>Relaunch</strong></div>' +
+        '<div class="code-row" style="margin:4px 0 0"><span class="code-pill">' + escHtml(origin) + '</span><button id="cpOrigBtn" class="mini-copy" type="button">COPY LOCAL ADDRESS</button></div>' +
+      '</div>' +
+      '<div class="step-card" style="margin-bottom:10px">' +
+        '<div class="step-head"><span class="step-num">3</span>Return here and click <strong>SAVE AS FOLDER</strong> — pick your destination folder and click <strong>Allow</strong> once.</div>' +
+      '</div>' +
+      '<div id="copyMsgBox" class="copy-msg hidden"></div>' +
+      extraRestrictedNote +
+      '<div class="btn-group">' +
+        '<a class="act-btn btn-soft" href="?fast_cmd=1">WINDOWS RAW SYNC (.CMD · ZERO ZIP)</a>' +
+        '<a class="act-btn btn-dark" href="?download_zip=1">DOWNLOAD AS ZIP64 INSTEAD</a>' +
+      '</div>';
+
+    document.getElementById('cpFlagBtn').addEventListener('click', function(){
+      copyStr(flagUrl, this, 'Flag URL copied! Open a new tab, paste it in the address bar, and press Enter.');
+    });
+    document.getElementById('cpOrigBtn').addEventListener('click', function(){
+      copyStr(origin, this, 'Local PC address copied! Paste it into the "Insecure origins treated as secure" box, select Enabled, and click Relaunch.');
+    });
+  }
+
+  function showUnsupportedBrowserPanel(){
+    var ftpHost = window.location.hostname || '127.0.0.1';
+    condPanel.classList.remove('hidden');
+    condPanel.classList.remove('warn');
+    condPanel.innerHTML =
+      '<div class="cond-title">Best Options for Mobile &amp; Non-Chrome Browsers</div>' +
+      '<p class="cond-desc">For fast zero-ZIP folder transfers on Android, install <strong>CX File Explorer</strong> → <strong>Network</strong> → <strong>+</strong> → <strong>Remote</strong> → <strong>FTP</strong> (Host: <code>' + escHtml(ftpHost) + '</code>, Port: <code>2121</code>, User: <code>filetoofast</code>, Password: your 8-digit PIN) — or download as uncompressed ZIP below:</p>' +
+      '<div class="code-row"><span class="code-pill">' + escHtml(ftpHost) + '</span><button id="cpUnsupHostBtn" class="mini-copy" type="button">COPY HOST IP</button></div>' +
+      '<div id="copyMsgBox" class="copy-msg hidden"></div>' +
+      '<div class="btn-group">' +
+        '<a class="act-btn btn-green" href="?download_zip=1">DOWNLOAD AS UNCOMPRESSED ZIP64</a>' +
+        '<a class="act-btn btn-dark" href="?fast_cmd=1">WINDOWS RAW SYNC (.CMD)</a>' +
+      '</div>';
+    document.getElementById('cpUnsupHostBtn').addEventListener('click', function(){
+      copyStr(ftpHost, this, 'Host IP copied! In CX File Explorer go to Network → + → Remote → FTP, paste Host IP, Port 2121, user filetoofast, and your 8-digit PIN.');
+    });
+  }
+
+  function showRawFolderPanel(){
+    var ftpHost = window.location.hostname || '127.0.0.1';
+    var ftpUrl = 'ftp://' + ftpHost + ':2121';
+    condPanel.classList.remove('hidden');
+    condPanel.classList.remove('warn');
+    condPanel.innerHTML =
+      '<div class="cond-title">FTP / Raw Folder Transfer — Zero ZIP, Zero Finalizing Wait</div>' +
+      '<p class="cond-desc"><strong>Laptop (Windows / macOS):</strong> Paste the FTP address into File Explorer or Finder (<code>Cmd+K</code>), or use 1-Click Windows Sync below.<br><strong>Mobile (Android):</strong> Open <strong>CX File Explorer</strong> → <strong>Network</strong> → <strong>+</strong> → <strong>Remote</strong> → <strong>FTP</strong> (Host: <code>' + escHtml(ftpHost) + '</code>, Port: <code>2121</code>, User: <code>filetoofast</code>, Password: PIN).</p>' +
+      '<div class="code-row"><span class="code-pill">' + escHtml(ftpUrl) + '</span><button id="cpFtpBtn" class="mini-copy" type="button">COPY FTP LINK</button><button id="cpHostBtn" class="mini-copy" type="button">COPY HOST IP</button></div>' +
+      '<div id="copyMsgBox" class="copy-msg hidden"></div>' +
+      '<div class="btn-group">' +
+        '<a class="act-btn btn-green" href="?fast_cmd=1">DOWNLOAD 1-CLICK WINDOWS SYNC (.CMD)</a>' +
+        '<button id="closeCondBtn" class="act-btn btn-dark" type="button">CLOSE</button>' +
+      '</div>';
+
+    document.getElementById('cpFtpBtn').addEventListener('click', function(){
+      copyStr(ftpUrl, this, 'FTP link copied! Paste it into Windows File Explorer or macOS Finder (user: filetoofast, password: your 8-digit PIN).');
+    });
+    document.getElementById('cpHostBtn').addEventListener('click', function(){
+      copyStr(ftpHost, this, 'Host IP copied! Paste into CX File Explorer → Network → + → Remote → FTP (Port: 2121, User: filetoofast, Password: PIN).');
+    });
+    document.getElementById('closeCondBtn').addEventListener('click', hideCond);
+  }
+
+  async function downloadRestrictedBundle(manifest, blockedPaths){
+    if (!blockedPaths || blockedPaths.length === 0) return;
+    progMeta.textContent = 'Bundling ' + blockedPaths.length + ' restricted file(s) into uncompressed fallback ZIP...';
+    var res = await fetch('/api/restricted_zip', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        basePath: manifest.basePath,
+        name: manifest.name,
+        files: blockedPaths
+      })
+    });
+    if (!res.ok) throw new Error('Could not build restricted fallback ZIP');
+    var blob = await res.blob();
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (manifest.name || 'folder') + '-restricted-files.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 30000);
+  }
+
+  async function runDirectFolderTransfer(manifest){
+    if (transferBusy) return;
+    var rootHandle;
+    try {
+      rootHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      showChromeOriginSteps(manifest);
+      return;
+    }
+
+    transferBusy = true;
+    saveFolderBtn.disabled = true;
+    progWrap.classList.remove('hidden');
+    progFill.style.width = '0%';
+    progTitle.textContent = 'Creating folder tree...';
+    progSpeed.textContent = '';
+    progMeta.textContent = manifest.totalFiles + ' files (' + fmtBytes(manifest.totalBytes) + ')';
+
+    var finalizeTick = null;
+    try {
+      var targetDir = await rootHandle.getDirectoryHandle(manifest.name || 'FileTooFast', { create: true });
+      var dirHandles = { '': targetDir };
+      var dirPromises = { '': Promise.resolve(targetDir) };
+
+      function ensureDir(relDir){
+        if (!relDir || relDir === '.') return dirPromises[''];
+        if (dirPromises[relDir]) return dirPromises[relDir];
+        var p = (async function(){
+          var slashIdx = relDir.lastIndexOf('/');
+          var parentRel = slashIdx >= 0 ? relDir.slice(0, slashIdx) : '';
+          var leafName = slashIdx >= 0 ? relDir.slice(slashIdx + 1) : relDir;
+          var parentH = await ensureDir(parentRel);
+          var h = await parentH.getDirectoryHandle(leafName, { create: true });
+          dirHandles[relDir] = h;
+          return h;
+        })();
+        dirPromises[relDir] = p;
+        return p;
+      }
+
+      // 1. Create subfolders level-by-level in parallel (8 concurrent per depth level)
+      if (manifest.dirs && manifest.dirs.length > 0) {
+        var byDepth = {};
+        var maxDepth = 0;
+        for (var d = 0; d < manifest.dirs.length; d++) {
+          var relD = manifest.dirs[d];
+          var depth = relD.split('/').length;
+          if (!byDepth[depth]) byDepth[depth] = [];
+          byDepth[depth].push(relD);
+          if (depth > maxDepth) maxDepth = depth;
+        }
+        for (var lvl = 1; lvl <= maxDepth; lvl++) {
+          var list = byDepth[lvl];
+          if (!list || list.length === 0) continue;
+          var dCur = 0;
+          var dWorkers = [];
+          var dConc = Math.min(list.length, 8);
+          for (var dw = 0; dw < dConc; dw++) {
+            dWorkers.push((async function(){
+              while (dCur < list.length) {
+                var idx = dCur++;
+                await ensureDir(list[idx]);
+              }
+            })());
+          }
+          await Promise.all(dWorkers);
+        }
+      }
+
+      // 2. Sort LARGEST files first so multi-GB files download and finish Chrome's
+      //    .crswap flush + Windows Defender close scan IN THE BACKGROUND while smaller files transfer.
+      var allFiles = manifest.files.slice().sort(function(a, b){
+        return (b.size || 0) - (a.size || 0);
+      });
+
+      var WRITE_BATCH_BYTES = 16 * 1024 * 1024; // 16 MiB write batching cuts Chrome IPC calls ~250x
+      var SMALL_FILE_THRESHOLD = 4 * 1024 * 1024;
+      var MAX_BG_CLOSES = 8;
+
+      var blockedPaths = [];
+      var savedCount = 0;
+      var completedFiles = 0;
+      var totalBytes = allFiles.reduce(function(acc, f){ return acc + (f.size || 0); }, 0);
+      var writtenBytes = 0;
+      var startTs = performance.now();
+      var finalizeStartTs = 0;
+      var lastPaintTs = 0;
+      var cursor = 0;
+      var fatalErr = null;
+
+      // Track true live active downloads and background finalizing files
+      var activeDownloads = new Map(); // path -> size
+      var closingFiles = new Map();    // path -> size
+      var allClosePromises = [];
+      var closeSlotWaiters = [];
+
+      function wakeCloseSlotWaiters(){
+        while (closeSlotWaiters.length > 0 && closingFiles.size < MAX_BG_CLOSES) {
+          closeSlotWaiters.shift()();
+        }
+      }
+
+      function waitForCloseSlot(){
+        if (closingFiles.size < MAX_BG_CLOSES) return Promise.resolve();
+        return new Promise(function(resolve){ closeSlotWaiters.push(resolve); });
+      }
+
+      function pickDisplayNames(mapObj, limit){
+        var arr = [];
+        mapObj.forEach(function(sz, name){ arr.push({ name: name, sz: sz }); });
+        arr.sort(function(a, b){ return b.sz - a.sz; });
+        var out = [];
+        for (var i = 0; i < Math.min(limit, arr.length); i++) {
+          out.push(arr[i].name + (arr[i].sz >= 10 * 1024 * 1024 ? (' (' + fmtBytes(arr[i].sz) + ')') : ''));
+        }
+        return out.join(', ');
+      }
+
+      function updateUI(force){
+        var now = performance.now();
+        if (!force && (now - lastPaintTs) < 120) return;
+        lastPaintTs = now;
+        var elapsed = Math.max(0.1, (now - startTs) / 1000);
+        var mbps = (writtenBytes / (1024 * 1024)) / elapsed;
+        var rawPct = totalBytes > 0 ? Math.min(100, (writtenBytes / totalBytes) * 100) : 100;
+        // Never show misleading 100% while files are still downloading or finalizing on disk
+        var pct = (completedFiles < allFiles.length && rawPct >= 99.5) ? 99 : Math.floor(rawPct);
+
+        if (activeDownloads.size === 0 && closingFiles.size > 0 && cursor >= allFiles.length) {
+          if (!finalizeStartTs) finalizeStartTs = now;
+          var finSec = Math.max(0, Math.floor((now - finalizeStartTs) / 1000));
+          progFill.style.width = '99%';
+          progTitle.textContent = 'Finalizing on disk: ' + completedFiles + ' / ' + allFiles.length + ' files (' + closingFiles.size + ' saving)';
+          progSpeed.textContent = 'Finalizing ' + finSec + 's';
+          progMeta.textContent = 'Chrome / Windows Defender finishing: ' + pickDisplayNames(closingFiles, 2);
+          return;
+        }
+
+        progFill.style.width = pct.toFixed(0) + '%';
+        var closeNote = closingFiles.size > 0 ? (' · ' + closingFiles.size + ' finalizing') : '';
+        progTitle.textContent = 'Saving directly: ' + completedFiles + ' / ' + allFiles.length + ' files (' + pct + '%)' + closeNote;
+        progSpeed.textContent = mbps.toFixed(1) + ' MB/s';
+        if (activeDownloads.size > 0) {
+          progMeta.textContent = 'Downloading: ' + pickDisplayNames(activeDownloads, 2);
+        } else if (closingFiles.size > 0) {
+          progMeta.textContent = 'Finalizing: ' + pickDisplayNames(closingFiles, 2);
+        }
+      }
+
+      // Trigger extra workers (up to 5 total) automatically once cursor reaches small files (<= 4 MiB)
+      var resolveSmallReady = null;
+      var smallReadyResolved = false;
+      var smallReadyPromise = new Promise(function(resolve){ resolveSmallReady = resolve; });
+      function checkSmallReady(){
+        if (smallReadyResolved) return;
+        if (cursor >= allFiles.length || (allFiles[cursor].size || 0) <= SMALL_FILE_THRESHOLD) {
+          smallReadyResolved = true;
+          if (resolveSmallReady) resolveSmallReady();
+        }
+      }
+      checkSmallReady();
+
+      async function saveOneFile(fileObj){
+        if (fatalErr) return;
+        var slashIdx = fileObj.path.lastIndexOf('/');
+        var parentRel = slashIdx >= 0 ? fileObj.path.slice(0, slashIdx) : '';
+        var fileName = slashIdx >= 0 ? fileObj.path.slice(slashIdx + 1) : fileObj.path;
+        var parentHandle = dirHandles[parentRel] || await ensureDir(parentRel);
+
+        // Start network fetch and file handle creation in parallel
+        var ac = typeof AbortController === 'function' ? new AbortController() : null;
+        var fetchPromise = fetch(fileObj.url, { cache: 'no-store', signal: ac ? ac.signal : undefined });
+        var writablePromise = parentHandle.getFileHandle(fileName, { create: true })
+          .then(function(fh){ return fh.createWritable(); });
+
+        var writable;
+        try {
+          writable = await writablePromise;
+        } catch (err) {
+          if (ac) ac.abort();
+          fetchPromise.catch(function(){});
+          blockedPaths.push(fileObj.path);
+          completedFiles++;
+          updateUI(true);
+          return;
+        }
+
+        activeDownloads.set(fileObj.path, fileObj.size || 0);
+        updateUI(false);
+
+        try {
+          var resp = await fetchPromise;
+          if (!resp.ok || !resp.body) throw new Error('HTTP ' + resp.status);
+          var reader = resp.body.getReader();
+          var chunks = [];
+          var buffered = 0;
+
+          while (true) {
+            var step = await reader.read();
+            if (step.done) break;
+            chunks.push(step.value);
+            buffered += step.value.byteLength;
+            writtenBytes += step.value.byteLength;
+            if (buffered >= WRITE_BATCH_BYTES) {
+              await writable.write(new Blob(chunks));
+              chunks = [];
+              buffered = 0;
+              updateUI(false);
+            } else {
+              updateUI(false);
+            }
+          }
+          if (buffered > 0) {
+            await writable.write(new Blob(chunks));
+            chunks = [];
+            buffered = 0;
+          }
+        } catch (err) {
+          activeDownloads.delete(fileObj.path);
+          try { await writable.abort(); } catch(e) {}
+          throw err;
+        }
+
+        activeDownloads.delete(fileObj.path);
+
+        // Hand off writable.close() (Chrome .crswap flush + Windows Defender scan) to the
+        // background close pool so this network worker IMMEDIATELY starts the next file!
+        await waitForCloseSlot();
+        closingFiles.set(fileObj.path, fileObj.size || 0);
+        updateUI(true);
+
+        var closeP = (async function(fPath, wStream){
+          try {
+            await wStream.close();
+            savedCount++;
+            completedFiles++;
+          } catch (err) {
+            var eName = err && err.name ? err.name : '';
+            if (eName === 'AbortError' || eName === 'NotAllowedError' || eName === 'SecurityError') {
+              blockedPaths.push(fPath);
+              completedFiles++;
+            } else if (!fatalErr) {
+              fatalErr = err;
+            }
+          } finally {
+            closingFiles.delete(fPath);
+            wakeCloseSlotWaiters();
+            updateUI(true);
+          }
+        })(fileObj.path, writable);
+
+        allClosePromises.push(closeP);
+      }
+
+      // Dynamic worker pool:
+      // - 3 workers for large files (> 4 MiB) to maximize sequential LAN + SSD throughput
+      // - Automatically expands to 5 workers once cursor reaches small files (<= 4 MiB)
+      var totalWorkers = Math.min(allFiles.length || 1, 5);
+      var workers = [];
+      for (var w = 0; w < totalWorkers; w++) {
+        workers.push((async function(workerIdx){
+          if (workerIdx >= 3) {
+            await smallReadyPromise;
+          }
+          while (cursor < allFiles.length && !fatalErr) {
+            var idx = cursor++;
+            checkSmallReady();
+            await saveOneFile(allFiles[idx]);
+          }
+        })(w));
+      }
+
+      await Promise.all(workers);
+
+      // If any files are still finishing writable.close() on disk, tick the finalizing clock every second
+      if (closingFiles.size > 0) {
+        updateUI(true);
+        finalizeTick = setInterval(function(){ updateUI(true); }, 1000);
+      }
+      await Promise.all(allClosePromises);
+      if (finalizeTick) { clearInterval(finalizeTick); finalizeTick = null; }
+
+      if (fatalErr) throw fatalErr;
+
+      if (blockedPaths.length > 0) {
+        await downloadRestrictedBundle(manifest, blockedPaths);
+      }
+
+      var elapsedDone = Math.max(0.1, (performance.now() - startTs) / 1000);
+      var avgSpeed = (writtenBytes / (1024 * 1024)) / elapsedDone;
+      var totalSec = Math.round(elapsedDone);
+      var mins = Math.floor(totalSec / 60);
+      var secs = totalSec % 60;
+      var durLabel = mins > 0 ? (mins + 'm ' + secs + 's') : (secs + 's');
+      progFill.style.width = '100%';
+      progTitle.textContent = 'Folder saved successfully!';
+      progSpeed.textContent = avgSpeed.toFixed(1) + ' MB/s avg · ' + durLabel;
+      progMeta.textContent = blockedPaths.length > 0
+        ? ('Saved ' + savedCount + ' file(s) straight into "' + manifest.name + '" + downloaded ' + blockedPaths.length + ' browser-blocked file(s) in a small fallback ZIP (or use Raw Folder Sync for 100% raw copy).')
+        : ('Saved all ' + savedCount + ' file(s) directly into "' + manifest.name + '" with zero ZIP extraction.');
+    } catch (err) {
+      if (finalizeTick) { clearInterval(finalizeTick); finalizeTick = null; }
+      progTitle.textContent = 'Transfer interrupted';
+      progMeta.textContent = String(err && err.message ? err.message : err);
+    } finally {
+      transferBusy = false;
+      saveFolderBtn.disabled = false;
+    }
+  }
+
+  // Main Handler for "SAVE AS FOLDER" (Direct Folder Save)
+  saveFolderBtn.addEventListener('click', async function(){
+    if (transferBusy) return;
+    hideCond();
+    saveFolderBtn.disabled = true;
+    var oldLabel = saveFolderBtn.innerHTML;
+    saveFolderBtn.textContent = 'SCANNING FOLDER...';
+
+    try {
+      var manifest = await scanFolder();
+      saveFolderBtn.innerHTML = oldLabel;
+      saveFolderBtn.disabled = false;
+
+      if (manifest.totalFiles === 0) {
+        condPanel.classList.remove('hidden');
+        condPanel.innerHTML = '<div class="cond-title">Empty Folder</div><p class="cond-desc">There are no files inside this folder to transfer.</p>';
+        return;
+      }
+
+      // IF showDirectoryPicker is available -> launch Direct Folder Save immediately (1 permission prompt, 3 concurrent streams)
+      if (typeof window.showDirectoryPicker === 'function') {
+        runDirectFolderTransfer(manifest);
+      } else {
+        // ELSE showDirectoryPicker is locked on plain HTTP (desktop Chrome/Edge) or unsupported (mobile/Safari/Firefox)
+        if (isChromiumBrowser()) {
+          showChromeOriginSteps(manifest);
+        } else {
+          showUnsupportedBrowserPanel();
+        }
+      }
+    } catch (err) {
+      saveFolderBtn.innerHTML = oldLabel;
+      saveFolderBtn.disabled = false;
+      condPanel.classList.remove('hidden');
+      condPanel.classList.add('warn');
+      condPanel.innerHTML = '<div class="cond-title">Scan Failed</div><p class="cond-desc">' + escHtml(String(err)) + '</p>';
+    }
+  });
+
+  rawSyncBtn.addEventListener('click', function(){
+    showRawFolderPanel();
+  });
+})();
+</script></body></html>

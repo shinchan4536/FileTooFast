@@ -1,6 +1,16 @@
-.gradle/
-**/build/
-local.properties
-.idea/
-*.iml
+# Android Gradle outputs and local configuration
+/FileTooFast-Android/.gradle/
+/FileTooFast-Android/**/build/
+/FileTooFast-Android/local.properties
+/FileTooFast-Android/.idea/
+
+# Windows Wails generated output (keep source icons in FileTooFast-Windows/build/)
+/FileTooFast-Windows/build/bin/
+/FileTooFast-Windows/dist/
+/FileTooFast-Windows/*.syso
+
+# Root-level generated artifacts
+/dist/
+*.log
 .DS_Store
+Thumbs.db

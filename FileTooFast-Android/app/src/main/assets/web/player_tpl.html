@@ -1,0 +1,1039 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>__NAME__ · FileTooFast Player</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#000;color:#f4f8f5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:20px;display:grid;place-items:center}
+main{width:min(100%,980px);background:#0f1110;border:1px solid #272f2a;border-radius:20px;padding:20px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+a.back{color:#00e676;text-decoration:none;font-weight:800;font-size:13px;letter-spacing:.04em}
+.dl-link{color:#b1bcb4;text-decoration:none;font-size:12px;font-weight:700;padding:7px 12px;border-radius:9px;background:#181c19;border:1px solid #272f2a}
+.dl-link:hover{border-color:#00e676;color:#00e676}
+.title{font-size:17px;font-weight:700;margin:0 0 14px;overflow-wrap:anywhere}
+
+/* Custom Full-Movie Player Shell */
+.player-shell{position:relative;width:100%;background:#050605;border-radius:14px;overflow:hidden;border:1px solid #1e2721;user-select:none;-webkit-user-select:none}
+.player-shell:fullscreen{border-radius:0;border:0;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#000}
+.player-shell:-webkit-full-screen{border-radius:0;border:0;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#000}
+.player-shell video{display:block;width:100%;max-height:72vh;background:#000;outline:none;cursor:pointer}
+.player-shell:fullscreen video,.player-shell:-webkit-full-screen video{max-height:100vh;height:100%;object-fit:contain}
+video::cue{background:rgba(0,0,0,.82);color:#fff;font-size:1.08em;text-shadow:0 1px 3px #000}
+
+/* Center Overlay Badge / Spinner */
+.center-overlay{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .2s}
+.center-pill{display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:rgba(10,14,12,.82);border:1px solid rgba(0,230,118,.35);color:#f4f8f5;font-size:13px;font-weight:700;backdrop-filter:blur(6px)}
+.spinner{width:18px;height:18px;border:2.5px solid rgba(0,230,118,.25);border-top-color:#00e676;border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none !important}
+
+/* Bottom Controls Overlay */
+.p-controls{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;background:linear-gradient(to top,rgba(0,0,0,.92) 0%,rgba(0,0,0,.62) 65%,rgba(0,0,0,0) 100%);transition:opacity .22s ease;z-index:5}
+.player-shell.controls-hidden .p-controls{opacity:0;pointer-events:none}
+.player-shell.controls-hidden{cursor:none}
+
+/* Full-Movie Seek Bar */
+.seek-wrap{position:relative;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none;margin-bottom:6px}
+.seek-track{position:relative;width:100%;height:5px;border-radius:999px;background:rgba(255,255,255,.22);transition:height .12s}
+.seek-wrap:hover .seek-track,.seek-wrap.scrubbing .seek-track{height:7px}
+.seek-buf{position:absolute;top:0;bottom:0;left:0%;width:0%;border-radius:999px;background:rgba(255,255,255,.38);pointer-events:none}
+.seek-fill{position:absolute;top:0;bottom:0;left:0;width:0%;border-radius:999px;background:#00e676;pointer-events:none}
+.seek-thumb{position:absolute;top:50%;left:0%;width:14px;height:14px;border-radius:50%;background:#00e676;border:2px solid #001b0c;transform:translate(-50%,-50%) scale(0.85);transition:transform .12s;pointer-events:none;box-shadow:0 0 8px rgba(0,230,118,.55)}
+.seek-wrap:hover .seek-thumb,.seek-wrap.scrubbing .seek-thumb{transform:translate(-50%,-50%) scale(1.15)}
+.seek-tip{position:absolute;bottom:24px;left:0;transform:translateX(-50%);padding:4px 8px;border-radius:7px;background:#0b100d;border:1px solid #2b3c31;color:#fff;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
+.seek-wrap:hover .seek-tip,.seek-wrap.scrubbing .seek-tip{opacity:1}
+
+/* Buttons Row */
+.p-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+.p-left,.p-right{display:flex;align-items:center;gap:6px;min-width:0}
+.p-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:34px;min-width:34px;padding:0 8px;border:0;border-radius:9px;background:rgba(255,255,255,.08);color:#f4f8f5;font-size:12px;font-weight:800;cursor:pointer;transition:background .12s,color .12s}
+.p-btn:hover{background:rgba(0,230,118,.22);color:#00e676}
+.p-time{font-size:12.5px;font-weight:700;color:#e6efe9;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 4px}
+.p-time span{color:#8fa195;font-weight:600}
+.vol-slider{width:70px;accent-color:#00e676;cursor:pointer}
+.speed-sel{height:34px;padding:0 8px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(15,18,16,.9);color:#f4f8f5;font-size:12px;font-weight:700;cursor:pointer}
+
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-top:16px}
+.box{padding:14px;border-radius:14px;background:#0a0d0b;border:1px solid #243028}
+.box label{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:#829187;margin-bottom:8px}
+.box select,.box input[type=file]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #344139;background:#080a08;color:#f4f8f5;font-size:13.5px}
+.btn{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #00e676;background:#0a301e;color:#00e676;font-size:12px;font-weight:800;letter-spacing:.05em;cursor:pointer}
+.btn:hover{background:#10442b}
+.sub-sync-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.sub-sync-btn{flex:1;padding:5px 6px;border-radius:7px;border:1px solid #2b3830;background:#141a16;color:#c9d6cd;font-size:11px;font-weight:700;cursor:pointer}
+.sub-sync-btn:hover{border-color:#00e676;color:#00e676}
+.sub-sync-val{min-width:44px;text-align:center;font-size:11.5px;font-weight:700;color:#00e676;font-variant-numeric:tabular-nums}
+.status{margin-top:12px;font-size:12.5px;color:#9eb0a4;line-height:1.45}
+@media(max-width:600px){
+  body{padding:10px}
+  main{padding:14px}
+  .vol-slider{display:none}
+  .p-time{font-size:11.5px}
+}
+</style></head><body><main>
+<div class="head"><a class="back" href="javascript:history.back()">← BACK TO FILES</a><a class="dl-link" href="__URL__">DOWNLOAD ORIGINAL</a></div>
+<div class="title">__NAME__</div>
+
+<div id="playerShell" class="player-shell">
+  <video id="v" playsinline preload="metadata" crossorigin="anonymous"></video>
+  <div id="centerOverlay" class="center-overlay hidden">
+    <div class="center-pill"><span class="spinner"></span><span id="overlayText">Seeking...</span></div>
+  </div>
+  <div id="pControls" class="p-controls">
+    <div id="seekWrap" class="seek-wrap">
+      <div id="seekTip" class="seek-tip">00:00</div>
+      <div class="seek-track">
+        <div id="seekBuf" class="seek-buf"></div>
+        <div id="seekFill" class="seek-fill"></div>
+        <div id="seekThumb" class="seek-thumb"></div>
+      </div>
+    </div>
+    <div class="p-row">
+      <div class="p-left">
+        <button id="playBtn" class="p-btn" type="button" title="Play / Pause (Space)">▶</button>
+        <button id="rwBtn" class="p-btn" type="button" title="Back 10s (Left Arrow)">-10s</button>
+        <button id="fwBtn" class="p-btn" type="button" title="Forward 10s (Right Arrow)">+10s</button>
+        <div class="p-time"><b id="curTime">00:00</b> <span>/</span> <span id="totTime">00:00</span></div>
+      </div>
+      <div class="p-right">
+        <button id="muteBtn" class="p-btn" type="button" title="Mute (M)">🔊</button>
+        <input id="volSlider" class="vol-slider" type="range" min="0" max="1" step="0.05" value="1" title="Volume">
+        <select id="speedSel" class="speed-sel" title="Playback Speed">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
+        <button id="fsBtn" class="p-btn" type="button" title="Fullscreen (F)">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="box"><label for="audioSel">AUDIO TRACK</label><select id="audioSel"><option value="0">Loading tracks...</option></select></div>
+  <div class="box"><label for="subSel">SUBTITLES</label><select id="subSel"><option value="off">Off</option></select><div class="sub-sync-row"><button id="subMinusBtn" class="sub-sync-btn" type="button">-0.5s</button><span id="subDelayVal" class="sub-sync-val" title="Click to reset">0.0s</span><button id="subPlusBtn" class="sub-sync-btn" type="button">+0.5s</button></div></div>
+  <div class="box"><label for="localSub">LOAD EXTERNAL SUBTITLE (.SRT / .VTT / .ASS)</label><input id="localSub" type="file" accept=".srt,.vtt,.ass,.ssa"></div>
+  <div class="box"><label>COMPATIBILITY MODE</label><button id="compatBtn" class="btn" type="button">FORCE VIDEO TRANSCODE (IF BLACK SCREEN, SUBTITLE OR AUDIO OUT OF SYNC)</button></div>
+</div>
+<div id="status" class="status">Inspecting video, audio, and subtitle tracks...</div>
+</main>
+<script src="/assets/hls.min.js"></script>
+<script>
+(function(){
+  var mediaPath = "__ENC__";
+  var directUrl = "__STREAM__";
+
+  var playerShell = document.getElementById('playerShell');
+  var video = document.getElementById('v');
+  var centerOverlay = document.getElementById('centerOverlay');
+  var overlayText = document.getElementById('overlayText');
+  var pControls = document.getElementById('pControls');
+  var seekWrap = document.getElementById('seekWrap');
+  var seekTip = document.getElementById('seekTip');
+  var seekBuf = document.getElementById('seekBuf');
+  var seekFill = document.getElementById('seekFill');
+  var seekThumb = document.getElementById('seekThumb');
+  var playBtn = document.getElementById('playBtn');
+  var rwBtn = document.getElementById('rwBtn');
+  var fwBtn = document.getElementById('fwBtn');
+  var curTimeEl = document.getElementById('curTime');
+  var totTimeEl = document.getElementById('totTime');
+  var muteBtn = document.getElementById('muteBtn');
+  var volSlider = document.getElementById('volSlider');
+  var speedSel = document.getElementById('speedSel');
+  var fsBtn = document.getElementById('fsBtn');
+
+  var audioSel = document.getElementById('audioSel');
+  var subSel = document.getElementById('subSel');
+  var subMinusBtn = document.getElementById('subMinusBtn');
+  var subPlusBtn = document.getElementById('subPlusBtn');
+  var subDelayVal = document.getElementById('subDelayVal');
+  var localSub = document.getElementById('localSub');
+  var compatBtn = document.getElementById('compatBtn');
+  var statusEl = document.getElementById('status');
+
+  var hls = null;
+  var isHlsMode = false;
+  var currentSessionId = '';
+  var forceTranscode = false;
+  var activeBurnSub = -1;
+  var probeData = null;
+  var totalDuration = 0;
+
+  var activeSubEl = null;
+  var activeSubBlobUrl = null;
+  var localSubRawVtt = '';
+  var localSubName = '';
+  var vttCache = {};
+
+  var baseOffsetSec = 0;
+  var pendingSeekSec = null;
+  var seekDebounceTimer = null;
+  var isScrubbing = false;
+  var scrubPreviewSec = 0;
+  var hideControlsTimer = null;
+
+  var netRetryCount = 0;
+  var mediaRetryCount = 0;
+  var startGen = 0;
+  var subGen = 0;
+  var blackScreenTimer = null;
+  var freezeWatchdogTimer = null;
+  var subDelaySec = 0;
+
+  function setStatus(t){ statusEl.textContent = t; }
+
+  function showOverlay(msg){
+    if (msg) {
+      overlayText.textContent = msg;
+      centerOverlay.classList.remove('hidden');
+    } else {
+      centerOverlay.classList.add('hidden');
+    }
+  }
+
+  function fmtClock(sec){
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var s = Math.floor(sec);
+    var h = Math.floor(s / 3600);
+    var m = Math.floor((s % 3600) / 60);
+    var r = s % 60;
+    var mm = (m < 10 ? '0' : '') + m;
+    var rr = (r < 10 ? '0' : '') + r;
+    return h > 0 ? (h + ':' + mm + ':' + rr) : (mm + ':' + rr);
+  }
+
+  function getTotalDuration(){
+    if (probeData && probeData.duration > 0) return probeData.duration;
+    if (isFinite(video.duration) && video.duration > 0) {
+      return isHlsMode ? (baseOffsetSec + video.duration) : video.duration;
+    }
+    return totalDuration || 0;
+  }
+
+  function getAbsTime(){
+    if (pendingSeekSec !== null) return pendingSeekSec;
+    var t = isHlsMode ? (baseOffsetSec + Number(video.currentTime || 0)) : Number(video.currentTime || 0);
+    var dur = getTotalDuration();
+    if (dur > 0 && t > dur) t = dur;
+    return Math.max(0, t);
+  }
+
+  function getHlsMaxAvailableLocal(){
+    var maxEnd = 0;
+    try {
+      if (video.seekable && video.seekable.length > 0) {
+        maxEnd = Math.max(maxEnd, video.seekable.end(video.seekable.length - 1));
+      }
+      if (video.buffered && video.buffered.length > 0) {
+        maxEnd = Math.max(maxEnd, video.buffered.end(video.buffered.length - 1));
+      }
+      if (isFinite(video.duration) && video.duration > 0) {
+        maxEnd = Math.max(maxEnd, video.duration);
+      }
+    } catch(e){}
+    return maxEnd;
+  }
+
+  function updateTimelineUI(){
+    var dur = getTotalDuration();
+    if (dur > 0) totalDuration = dur;
+    var cur = isScrubbing ? scrubPreviewSec : getAbsTime();
+    curTimeEl.textContent = fmtClock(cur);
+    totTimeEl.textContent = fmtClock(dur);
+
+    var pct = dur > 0 ? Math.max(0, Math.min(100, (cur / dur) * 100)) : 0;
+    seekFill.style.width = pct.toFixed(3) + '%';
+    seekThumb.style.left = pct.toFixed(3) + '%';
+
+    if (dur > 0 && video.buffered && video.buffered.length > 0) {
+      var bufStartAbs = isHlsMode ? baseOffsetSec : 0;
+      var bufEndLocal = video.buffered.end(video.buffered.length - 1);
+      var bufEndAbs = Math.min(dur, bufStartAbs + bufEndLocal);
+      var leftPct = Math.max(0, Math.min(100, (bufStartAbs / dur) * 100));
+      var rightPct = Math.max(leftPct, Math.min(100, (bufEndAbs / dur) * 100));
+      seekBuf.style.left = leftPct.toFixed(3) + '%';
+      seekBuf.style.width = (rightPct - leftPct).toFixed(3) + '%';
+    } else {
+      seekBuf.style.left = '0%';
+      seekBuf.style.width = '0%';
+    }
+
+    playBtn.textContent = video.paused ? '▶' : '⏸';
+    muteBtn.textContent = (video.muted || video.volume === 0) ? '🔇' : '🔊';
+  }
+
+  function revealControls(){
+    playerShell.classList.remove('controls-hidden');
+    if (hideControlsTimer) clearTimeout(hideControlsTimer);
+    if (!video.paused && !isScrubbing) {
+      hideControlsTimer = setTimeout(function(){
+        if (!video.paused && !isScrubbing) {
+          playerShell.classList.add('controls-hidden');
+        }
+      }, 3000);
+    }
+  }
+
+  function seekToAbsolute(targetSec){
+    var dur = getTotalDuration();
+    if (dur > 0) {
+      targetSec = Math.max(0, Math.min(Math.max(0, dur - 0.5), targetSec));
+    } else {
+      targetSec = Math.max(0, targetSec);
+    }
+
+    if (!isHlsMode) {
+      pendingSeekSec = null;
+      video.currentTime = targetSec;
+      updateTimelineUI();
+      revealControls();
+      return;
+    }
+
+    // Inside current HLS session window -> instant seek without restarting FFmpeg!
+    var localTarget = targetSec - baseOffsetSec;
+    var maxLocal = getHlsMaxAvailableLocal();
+    if (pendingSeekSec === null && localTarget >= 0 && maxLocal > 0 && localTarget <= maxLocal - 0.5) {
+      video.currentTime = localTarget;
+      updateTimelineUI();
+      revealControls();
+      return;
+    }
+
+    // Outside current window (seeking backward before audio/sub switch OR jumping ahead of remuxed edge)
+    pendingSeekSec = targetSec;
+    updateTimelineUI();
+    showOverlay('Seeking to ' + fmtClock(targetSec) + '...');
+    revealControls();
+
+    if (seekDebounceTimer) clearTimeout(seekDebounceTimer);
+    seekDebounceTimer = setTimeout(function(){
+      seekDebounceTimer = null;
+      var goTo = pendingSeekSec;
+      if (goTo === null) return;
+      startHLS(Number(audioSel.value || 0), goTo, forceTranscode, activeBurnSub);
+    }, 260);
+  }
+
+  function calcSeekFromClientX(clientX){
+    var rect = seekWrap.getBoundingClientRect();
+    var ratio = rect.width > 0 ? Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) : 0;
+    var dur = getTotalDuration();
+    return { ratio: ratio, sec: ratio * dur };
+  }
+
+  seekWrap.addEventListener('pointerdown', function(ev){
+    ev.preventDefault();
+    seekWrap.setPointerCapture(ev.pointerId);
+    isScrubbing = true;
+    seekWrap.classList.add('scrubbing');
+    var info = calcSeekFromClientX(ev.clientX);
+    scrubPreviewSec = info.sec;
+    seekTip.style.left = (info.ratio * 100).toFixed(2) + '%';
+    seekTip.textContent = fmtClock(info.sec);
+    updateTimelineUI();
+  });
+
+  seekWrap.addEventListener('pointermove', function(ev){
+    var info = calcSeekFromClientX(ev.clientX);
+    seekTip.style.left = (info.ratio * 100).toFixed(2) + '%';
+    seekTip.textContent = fmtClock(info.sec);
+    if (isScrubbing) {
+      scrubPreviewSec = info.sec;
+      updateTimelineUI();
+    }
+  });
+
+  function finishScrub(ev){
+    if (!isScrubbing) return;
+    isScrubbing = false;
+    seekWrap.classList.remove('scrubbing');
+    var info = calcSeekFromClientX(ev.clientX);
+    seekToAbsolute(info.sec);
+  }
+  seekWrap.addEventListener('pointerup', finishScrub);
+  seekWrap.addEventListener('pointercancel', finishScrub);
+
+  function togglePlay(){
+    if (video.paused) {
+      video.play().catch(function(){});
+    } else {
+      video.pause();
+    }
+    revealControls();
+  }
+
+  function toggleFullscreen(){
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return;
+    }
+    if (playerShell.requestFullscreen) {
+      playerShell.requestFullscreen().catch(function(){
+        if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+      });
+    } else if (playerShell.webkitRequestFullscreen) {
+      playerShell.webkitRequestFullscreen();
+    } else if (video.webkitEnterFullscreen) {
+      video.webkitEnterFullscreen();
+    }
+  }
+
+  playBtn.addEventListener('click', togglePlay);
+  video.addEventListener('click', togglePlay);
+  video.addEventListener('dblclick', toggleFullscreen);
+  rwBtn.addEventListener('click', function(){ seekToAbsolute(getAbsTime() - 10); });
+  fwBtn.addEventListener('click', function(){ seekToAbsolute(getAbsTime() + 10); });
+  muteBtn.addEventListener('click', function(){
+    video.muted = !video.muted;
+    updateTimelineUI();
+  });
+  volSlider.addEventListener('input', function(){
+    video.volume = Number(volSlider.value);
+    video.muted = video.volume === 0;
+    updateTimelineUI();
+  });
+  speedSel.addEventListener('change', function(){
+    video.playbackRate = Number(speedSel.value || 1);
+  });
+  fsBtn.addEventListener('click', toggleFullscreen);
+
+  playerShell.addEventListener('mousemove', revealControls);
+  playerShell.addEventListener('touchstart', revealControls, { passive: true });
+
+  video.addEventListener('timeupdate', updateTimelineUI);
+  video.addEventListener('progress', updateTimelineUI);
+  video.addEventListener('loadedmetadata', updateTimelineUI);
+  video.addEventListener('play', function(){ updateTimelineUI(); revealControls(); });
+  video.addEventListener('pause', function(){ updateTimelineUI(); playerShell.classList.remove('controls-hidden'); });
+  video.addEventListener('waiting', function(){ if (pendingSeekSec === null) showOverlay('Buffering...'); });
+  video.addEventListener('playing', function(){ showOverlay(''); updateTimelineUI(); });
+  video.addEventListener('canplay', function(){ if (pendingSeekSec === null) showOverlay(''); });
+
+  document.addEventListener('keydown', function(ev){
+    var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+    if (ev.code === 'Space' || ev.key === 'k' || ev.key === 'K') {
+      ev.preventDefault(); togglePlay();
+    } else if (ev.key === 'ArrowLeft' || ev.key === 'j' || ev.key === 'J') {
+      ev.preventDefault(); seekToAbsolute(getAbsTime() - 10);
+    } else if (ev.key === 'ArrowRight' || ev.key === 'l' || ev.key === 'L') {
+      ev.preventDefault(); seekToAbsolute(getAbsTime() + 10);
+    } else if (ev.key === 'f' || ev.key === 'F') {
+      ev.preventDefault(); toggleFullscreen();
+    } else if (ev.key === 'm' || ev.key === 'M') {
+      ev.preventDefault(); video.muted = !video.muted; updateTimelineUI();
+    } else if (ev.key === 'ArrowUp') {
+      ev.preventDefault(); video.volume = Math.min(1, video.volume + 0.1); volSlider.value = video.volume; video.muted = false; updateTimelineUI();
+    } else if (ev.key === 'ArrowDown') {
+      ev.preventDefault(); video.volume = Math.max(0, video.volume - 0.1); volSlider.value = video.volume; updateTimelineUI();
+    }
+  });
+
+  function ensureHlsLib(){
+    if (window.Hls) return Promise.resolve(true);
+    return new Promise(function(resolve){
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js';
+      s.onload = function(){ resolve(!!window.Hls); };
+      s.onerror = function(){ resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function browserSupportsHevc(){
+    if (window.MediaSource && typeof MediaSource.isTypeSupported === 'function') {
+      if (MediaSource.isTypeSupported('video/mp4; codecs="hvc1.1.6.L120.90"') ||
+          MediaSource.isTypeSupported('video/mp4; codecs="hev1.1.6.L120.90"')) {
+        return true;
+      }
+      return false;
+    }
+    return !!(video.canPlayType && video.canPlayType('video/mp4; codecs="hvc1.1.6.L93.B0"'));
+  }
+
+  function stopHlsSession(){
+    if (blackScreenTimer) { clearTimeout(blackScreenTimer); blackScreenTimer = null; }
+    if (freezeWatchdogTimer) { clearInterval(freezeWatchdogTimer); freezeWatchdogTimer = null; }
+    if (hls) { hls.destroy(); hls = null; }
+    if (currentSessionId) {
+      navigator.sendBeacon('/api/media/hls/stop?id=' + encodeURIComponent(currentSessionId));
+      currentSessionId = '';
+    }
+  }
+  window.addEventListener('beforeunload', stopHlsSession);
+
+  function parseVttTime(str){
+    var p = str.trim().replace(',', '.').split(':');
+    if (p.length === 3) return Number(p[0])*3600 + Number(p[1])*60 + Number(p[2]);
+    if (p.length === 2) return Number(p[0])*60 + Number(p[1]);
+    return 0;
+  }
+
+  function fmtVttTime(sec){
+    if (sec < 0) sec = 0;
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    var hh = (h < 10 ? '0' : '') + h;
+    var mm = (m < 10 ? '0' : '') + m;
+    var ss = (s < 10 ? '0' : '') + s.toFixed(3);
+    return hh + ':' + mm + ':' + ss;
+  }
+
+  function shiftVtt(vttText, offsetSec){
+    if (!offsetSec || Math.abs(offsetSec) < 0.02) return vttText;
+    var lines = vttText.replace(/\r\n?/g, '\n').split('\n');
+    var out = ['WEBVTT', ''];
+    var i = 0;
+    while (i < lines.length && lines[i].trim() !== '') i++;
+    var cueRe = /^(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{3})\s+-->\s+(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{3})(.*)$/;
+    while (i < lines.length) {
+      var line = lines[i];
+      var m = line.match(cueRe);
+      if (m) {
+        var st = parseVttTime(m[1]) - offsetSec;
+        var en = parseVttTime(m[2]) - offsetSec;
+        var rest = m[3] || '';
+        i++;
+        var body = [];
+        while (i < lines.length && lines[i].trim() !== '') {
+          body.push(lines[i]);
+          i++;
+        }
+        if (en > 0 && body.length > 0) {
+          out.push(fmtVttTime(Math.max(0, st)) + ' --> ' + fmtVttTime(en) + rest);
+          for (var j = 0; j < body.length; j++) out.push(body[j]);
+          out.push('');
+        }
+      } else {
+        i++;
+      }
+    }
+    return out.join('\n');
+  }
+
+  function clearTextSubtitles(){
+    if (activeSubEl) {
+      try { activeSubEl.track.mode = 'disabled'; } catch(e){}
+      activeSubEl.remove();
+      activeSubEl = null;
+    }
+    if (activeSubBlobUrl) {
+      URL.revokeObjectURL(activeSubBlobUrl);
+      activeSubBlobUrl = null;
+    }
+    if (video.textTracks) {
+      for (var i = 0; i < video.textTracks.length; i++) {
+        video.textTracks[i].mode = 'disabled';
+      }
+    }
+  }
+
+  function mountVttText(rawVtt, label){
+    clearTextSubtitles();
+    var effectiveShift = (isHlsMode ? baseOffsetSec : 0) - subDelaySec;
+    var shifted = shiftVtt(rawVtt, effectiveShift);
+    activeSubBlobUrl = URL.createObjectURL(new Blob([shifted], { type: 'text/vtt;charset=utf-8' }));
+    var tr = document.createElement('track');
+    tr.kind = 'subtitles';
+    tr.label = label || 'Subtitles';
+    tr.srclang = 'en';
+    tr.src = activeSubBlobUrl;
+    tr.default = true;
+    video.appendChild(tr);
+    activeSubEl = tr;
+
+    var forceShow = function(){
+      if (activeSubEl !== tr) return;
+      if (video.textTracks) {
+        for (var i = 0; i < video.textTracks.length; i++) {
+          video.textTracks[i].mode = (video.textTracks[i] === tr.track) ? 'showing' : 'disabled';
+        }
+      }
+      if (tr.track) tr.track.mode = 'showing';
+    };
+    forceShow();
+    tr.addEventListener('load', function(){
+      forceShow();
+      setStatus('Subtitles active (' + (label || 'WebVTT') + ').');
+    });
+    setTimeout(forceShow, 200);
+  }
+
+  async function applyTextSubtitle(val){
+    var mySubGen = ++subGen;
+    clearTextSubtitles();
+    if (val === 'off' || val.indexOf('img:') === 0) return;
+
+    if (val === 'local') {
+      if (localSubRawVtt) {
+        mountVttText(localSubRawVtt, localSubName || 'Local Subtitle');
+      }
+      return;
+    }
+
+    var src = '';
+    var label = 'Subtitles';
+    if (val.indexOf('emb:') === 0) {
+      src = '/api/media/sub?path=' + mediaPath + '&stream=' + encodeURIComponent(val.slice(4));
+      label = 'Embedded';
+      setStatus('Extracting embedded subtitle track...');
+    } else if (val.indexOf('ext:') === 0) {
+      src = '/api/media/extsub?path=' + encodeURIComponent(val.slice(4));
+      label = 'External';
+      setStatus('Loading external subtitle...');
+    }
+    if (!src) return;
+
+    try {
+      var vttText = vttCache[src];
+      if (!vttText) {
+        var r = await fetch(src, { cache: 'no-store' });
+        if (!r.ok) {
+          var errMsg = await r.text();
+          throw new Error(errMsg || ('HTTP ' + r.status));
+        }
+        vttText = await r.text();
+        vttCache[src] = vttText;
+      }
+      if (mySubGen !== subGen) return;
+      mountVttText(vttText, label);
+    } catch (err) {
+      if (mySubGen !== subGen) return;
+      setStatus('Subtitle error: ' + String(err && err.message ? err.message : err));
+    }
+  }
+
+  function scheduleBlackScreenCheck(myGen){
+    if (blackScreenTimer) { clearTimeout(blackScreenTimer); blackScreenTimer = null; }
+    if (freezeWatchdogTimer) { clearInterval(freezeWatchdogTimer); freezeWatchdogTimer = null; }
+    if (!probeData || !probeData.videoCodec) return;
+
+    // 1. Startup black-screen check (audio playing, videoWidth === 0)
+    if (!forceTranscode && activeBurnSub < 0) {
+      blackScreenTimer = setTimeout(function(){
+        if (myGen !== startGen || forceTranscode) return;
+        if (!video.paused && video.readyState >= 2 && video.videoWidth === 0) {
+          forceTranscode = true;
+          var resumeAt = getAbsTime();
+          setStatus('Audio playing without video (' + probeData.videoCodec.toUpperCase() + ' not decoded by browser) — auto-switching to compatible H.264 transcode...');
+          startHLS(Number(audioSel.value || 0), resumeAt, true, activeBurnSub);
+        }
+      }, 2500);
+    }
+
+    // 2. Continuous video-freeze watchdog: detects when audio keeps playing while video frame is stuck
+    var lastTime = -1;
+    var lastFrames = -1;
+    var frozenStrikes = 0;
+    var recoveryTries = 0;
+    freezeWatchdogTimer = setInterval(function(){
+      if (myGen !== startGen) {
+        clearInterval(freezeWatchdogTimer);
+        freezeWatchdogTimer = null;
+        return;
+      }
+      if (video.paused || video.ended || video.readyState < 3 || pendingSeekSec !== null) {
+        lastTime = -1;
+        lastFrames = -1;
+        frozenStrikes = 0;
+        return;
+      }
+      var q = (typeof video.getVideoPlaybackQuality === 'function') ? video.getVideoPlaybackQuality() : null;
+      if (!q || typeof q.totalVideoFrames !== 'number') return;
+      var curT = Number(video.currentTime || 0);
+      var curF = q.totalVideoFrames;
+      if (lastTime >= 0 && (curT - lastTime) >= 1.2 && curF === lastFrames) {
+        frozenStrikes++;
+        if (frozenStrikes >= 2) {
+          frozenStrikes = 0;
+          recoveryTries++;
+          if (recoveryTries === 1 && hls) {
+            setStatus('Video frame stalled — nudging decoder...');
+            try { video.currentTime = curT + 0.25; } catch(e){}
+          } else if (!forceTranscode) {
+            forceTranscode = true;
+            var resumeAtF = getAbsTime();
+            setStatus('Video froze during copy remux — auto-switching to compatible H.264 stream at ' + fmtClock(resumeAtF) + '...');
+            startHLS(Number(audioSel.value || 0), resumeAtF, true, activeBurnSub);
+          } else if (hls) {
+            setStatus('Recovering video decoder...');
+            hls.recoverMediaError();
+          }
+        }
+      } else {
+        frozenStrikes = 0;
+        if (curF > lastFrames) recoveryTries = 0;
+      }
+      lastTime = curT;
+      lastFrames = curF;
+    }, 1500);
+  }
+
+  async function startHLS(audioIdx, seekSec, transcode, burnSub){
+    var myGen = ++startGen;
+    isHlsMode = true;
+    netRetryCount = 0;
+    mediaRetryCount = 0;
+    if (blackScreenTimer) { clearTimeout(blackScreenTimer); blackScreenTimer = null; }
+    if (freezeWatchdogTimer) { clearInterval(freezeWatchdogTimer); freezeWatchdogTimer = null; }
+    baseOffsetSec = Math.max(0, Number(seekSec || 0));
+    pendingSeekSec = baseOffsetSec;
+    if (typeof burnSub === 'number') activeBurnSub = burnSub;
+
+    audioSel.disabled = true;
+    subSel.disabled = true;
+    updateTimelineUI();
+
+    var modeMsg = activeBurnSub >= 0
+      ? ('Burning image subtitles at ' + fmtClock(baseOffsetSec) + '...')
+      : (transcode ? ('Transcoding video at ' + fmtClock(baseOffsetSec) + '...') : ('Loading stream at ' + fmtClock(baseOffsetSec) + '...'));
+    setStatus(modeMsg);
+    showOverlay(modeMsg);
+
+    var prev = currentSessionId;
+    if (hls) { hls.destroy(); hls = null; }
+
+    var url = '/api/media/hls/start?path=' + mediaPath +
+      '&audio=' + audioIdx +
+      '&start=' + baseOffsetSec.toFixed(2) +
+      (transcode ? '&transcode=1' : '') +
+      (activeBurnSub >= 0 ? '&sub=' + activeBurnSub : '') +
+      (prev ? '&prev=' + encodeURIComponent(prev) : '');
+
+    var res;
+    try {
+      res = await fetch(url);
+    } catch (e) {
+      if (myGen !== startGen) return;
+      pendingSeekSec = null;
+      showOverlay('');
+      audioSel.disabled = false;
+      subSel.disabled = false;
+      setStatus('Network error starting stream. Check your Wi-Fi connection.');
+      return;
+    }
+
+    if (!res.ok) {
+      if (myGen !== startGen) return;
+      var errTxt = await res.text();
+      audioSel.disabled = false;
+      subSel.disabled = false;
+      if (!transcode && activeBurnSub < 0) {
+        forceTranscode = true;
+        setStatus('Copy remux failed — switching automatically to compatible H.264 transcode...');
+        startHLS(audioIdx, baseOffsetSec, true, -1);
+        return;
+      }
+      pendingSeekSec = null;
+      showOverlay('');
+      isHlsMode = false;
+      setStatus('HLS error: ' + errTxt + ' — falling back to direct stream.');
+      video.src = directUrl;
+      return;
+    }
+
+    var data = await res.json();
+    if (myGen !== startGen) {
+      // A newer seek/switch superseded this request — stop the orphaned FFmpeg worker immediately
+      if (data && data.sessionId) {
+        navigator.sendBeacon('/api/media/hls/stop?id=' + encodeURIComponent(data.sessionId));
+      }
+      return;
+    }
+    currentSessionId = data.sessionId;
+    var playlistUrl = data.playlistUrl;
+    if (typeof data.actualStart === 'number' && isFinite(data.actualStart) && data.actualStart >= 0) {
+      baseOffsetSec = data.actualStart;
+      pendingSeekSec = data.actualStart;
+      updateTimelineUI();
+    }
+
+    await ensureHlsLib();
+    if (myGen !== startGen) return;
+
+    var reattachTextSub = function(){
+      if (activeBurnSub < 0 && subSel.value && subSel.value !== 'off' && subSel.value.indexOf('img:') !== 0) {
+        applyTextSubtitle(subSel.value);
+      }
+    };
+
+    if (window.Hls && Hls.isSupported()) {
+      hls = new Hls({
+        startPosition: 0,
+        maxBufferLength: 30,
+        maxMaxBufferLength: 60,
+        backBufferLength: 30,
+        maxBufferHole: 1.0,
+        nudgeOffset: 0.2,
+        nudgeMaxRetry: 8,
+        enableWorker: true,
+        fragLoadingTimeOut: 25000,
+        fragLoadingMaxRetry: 8,
+        fragLoadingRetryDelay: 700,
+        manifestLoadingTimeOut: 20000,
+        manifestLoadingMaxRetry: 6,
+        levelLoadingTimeOut: 20000,
+        levelLoadingMaxRetry: 6
+      });
+      hls.loadSource(playlistUrl);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, function(){
+        if (myGen !== startGen) return;
+        pendingSeekSec = null;
+        audioSel.disabled = false;
+        subSel.disabled = false;
+        video.playbackRate = Number(speedSel.value || 1);
+        var label = activeBurnSub >= 0
+          ? 'Streaming via HLS with burned-in image subtitles (full timeline seek active).'
+          : ('Streaming via HLS (' + (transcode ? 'compatible H.264 transcode' : 'original video copy') + ' · full timeline seek active).');
+        setStatus(label);
+        showOverlay('');
+        updateTimelineUI();
+        video.play().catch(function(){});
+        reattachTextSub();
+        scheduleBlackScreenCheck(myGen);
+      });
+      hls.on(Hls.Events.FRAG_LOADED, function(){
+        netRetryCount = 0;
+        updateTimelineUI();
+      });
+      hls.on(Hls.Events.ERROR, function(ev, d){
+        if (!d || !d.fatal || myGen !== startGen) return;
+        if (d.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          netRetryCount++;
+          if (netRetryCount <= 5) {
+            setStatus('Stream hiccup (' + d.details + ') — reconnecting (' + netRetryCount + '/5)...');
+            setTimeout(function(){
+              if (hls && myGen === startGen) hls.startLoad();
+            }, 600 * netRetryCount);
+            return;
+          }
+          var resumeAt = getAbsTime();
+          setStatus('Restarting stream at ' + fmtClock(resumeAt) + ' after ' + d.details + '...');
+          startHLS(Number(audioSel.value || 0), resumeAt, forceTranscode, activeBurnSub);
+          return;
+        }
+        if (d.type === Hls.ErrorTypes.MEDIA_ERROR) {
+          mediaRetryCount++;
+          if (mediaRetryCount <= 2) {
+            setStatus('Recovering media buffer (' + d.details + ')...');
+            hls.recoverMediaError();
+            return;
+          }
+          if (!forceTranscode) {
+            forceTranscode = true;
+            var resumeAtM = getAbsTime();
+            setStatus('Browser could not decode original video codec — switching to compatible H.264 transcode...');
+            startHLS(Number(audioSel.value || 0), resumeAtM, true, activeBurnSub);
+            return;
+          }
+        }
+        pendingSeekSec = null;
+        showOverlay('');
+        audioSel.disabled = false;
+        subSel.disabled = false;
+        setStatus('Playback error: ' + d.details);
+      });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      pendingSeekSec = null;
+      showOverlay('');
+      audioSel.disabled = false;
+      subSel.disabled = false;
+      video.src = playlistUrl;
+      video.playbackRate = Number(speedSel.value || 1);
+      video.play().catch(function(){});
+      setStatus('Streaming via native Safari HLS (full timeline seek active).');
+      updateTimelineUI();
+      reattachTextSub();
+    } else {
+      pendingSeekSec = null;
+      showOverlay('');
+      isHlsMode = false;
+      audioSel.disabled = false;
+      subSel.disabled = false;
+      video.src = directUrl;
+      setStatus('Direct playback fallback.');
+    }
+  }
+
+  audioSel.addEventListener('change', function(){
+    var idx = Number(audioSel.value || 0);
+    var t = getAbsTime();
+    startHLS(idx, t, forceTranscode, activeBurnSub);
+  });
+
+  function updateSubDelay(delta, reset){
+    subDelaySec = reset ? 0 : Math.round((subDelaySec + delta) * 10) / 10;
+    subDelayVal.textContent = (subDelaySec > 0 ? '+' : '') + subDelaySec.toFixed(1) + 's';
+    if (activeBurnSub < 0 && subSel.value && subSel.value !== 'off' && subSel.value.indexOf('img:') !== 0) {
+      applyTextSubtitle(subSel.value);
+    }
+  }
+  subMinusBtn.addEventListener('click', function(){ updateSubDelay(-0.5, false); });
+  subPlusBtn.addEventListener('click', function(){ updateSubDelay(0.5, false); });
+  subDelayVal.addEventListener('click', function(){ updateSubDelay(0, true); });
+
+  subSel.addEventListener('change', function(){
+    var val = subSel.value;
+    var t = getAbsTime();
+    if (val.indexOf('img:') === 0) {
+      clearTextSubtitles();
+      var streamIdx = Number(val.slice(4));
+      startHLS(Number(audioSel.value || 0), t, true, streamIdx);
+      return;
+    }
+    if (activeBurnSub >= 0) {
+      activeBurnSub = -1;
+      startHLS(Number(audioSel.value || 0), t, forceTranscode, -1);
+      return;
+    }
+    applyTextSubtitle(val);
+    if (val === 'off') setStatus('Subtitles turned off.');
+  });
+
+  compatBtn.addEventListener('click', function(){
+    forceTranscode = true;
+    var idx = Number(audioSel.value || 0);
+    var t = getAbsTime();
+    startHLS(idx, t, true, activeBurnSub);
+  });
+
+  localSub.addEventListener('change', function(){
+    var f = localSub.files && localSub.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var txt = String(reader.result || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+      var lower = f.name.toLowerCase();
+      if (lower.endsWith('.srt')) {
+        txt = 'WEBVTT\n\n' + txt.replace(/(^|\n)(\s*\d{2}:\d{2}:\d{2}),(\d{3})(\s+-->\s+)(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1$2.$3$4$5.$6');
+      } else if (lower.endsWith('.ass') || lower.endsWith('.ssa')) {
+        var lines = txt.split('\n'), out = ['WEBVTT', ''];
+        for (var i = 0; i < lines.length; i++) {
+          if (lines[i].indexOf('Dialogue:') === 0) {
+            var parts = lines[i].slice(9).split(',');
+            if (parts.length >= 10) {
+              var sT = parts[1].trim().replace(/\.(\d{2})$/, '.$10');
+              var eT = parts[2].trim().replace(/\.(\d{2})$/, '.$10');
+              if (sT.length === 10) sT = '0' + sT;
+              if (eT.length === 10) eT = '0' + eT;
+              var body = parts.slice(9).join(',').replace(/\\N|\\n/g, '\n').replace(/\{[^}]*\}/g, '').trim();
+              if (body) out.push(sT + ' --> ' + eT + '\n' + body + '\n');
+            }
+          }
+        }
+        txt = out.join('\n');
+      } else if (txt.trim().indexOf('WEBVTT') !== 0) {
+        txt = 'WEBVTT\n\n' + txt;
+      }
+      localSubRawVtt = txt;
+      localSubName = f.name;
+
+      var prevOpt = subSel.querySelector('option[value="local"]');
+      if (prevOpt) prevOpt.remove();
+      var opt = document.createElement('option');
+      opt.value = 'local';
+      opt.textContent = 'Local file: ' + f.name;
+      subSel.appendChild(opt);
+      subSel.value = 'local';
+
+      if (activeBurnSub >= 0) {
+        var t = getAbsTime();
+        activeBurnSub = -1;
+        startHLS(Number(audioSel.value || 0), t, forceTranscode, -1);
+      } else {
+        applyTextSubtitle('local');
+      }
+    };
+    reader.readAsText(f);
+  });
+
+  fetch('/api/media/probe?path=' + mediaPath, { cache: 'no-store' })
+    .then(function(r){
+      if (!r.ok) return r.text().then(function(t){ throw new Error(t || ('HTTP ' + r.status)); });
+      return r.json();
+    })
+    .then(function(res){
+      probeData = res.probe || {};
+      if (probeData.duration > 0) {
+        totalDuration = probeData.duration;
+        totTimeEl.textContent = fmtClock(totalDuration);
+      }
+
+      var audios = probeData.audio || [];
+      audioSel.innerHTML = '';
+      if (audios.length === 0) {
+        audioSel.innerHTML = '<option value="0">Default Audio</option>';
+      } else {
+        audios.forEach(function(a){
+          var o = document.createElement('option');
+          o.value = String(a.audioIndex);
+          o.textContent = a.label;
+          audioSel.appendChild(o);
+        });
+      }
+
+      var subs = probeData.subtitles || [];
+      var exts = res.external || [];
+      var firstTextSubVal = '';
+      var matchedExtVal = '';
+      subs.forEach(function(st){
+        var o = document.createElement('option');
+        if (st.isText) {
+          o.value = 'emb:' + st.streamIndex;
+          o.textContent = 'Embedded: ' + st.label;
+          if (!firstTextSubVal) firstTextSubVal = o.value;
+        } else if (st.isImage && res.ffmpegReady) {
+          o.value = 'img:' + st.streamIndex;
+          o.textContent = 'Embedded: ' + st.label + ' (burn-in)';
+        } else {
+          o.disabled = true;
+          o.textContent = 'Embedded: ' + st.label + ' (unsupported)';
+        }
+        subSel.appendChild(o);
+      });
+      exts.forEach(function(es){
+        var o = document.createElement('option');
+        o.value = 'ext:' + es.path;
+        o.textContent = 'Folder Subtitle: ' + es.name;
+        subSel.appendChild(o);
+        if (es.matchesVideo && !matchedExtVal) matchedExtVal = o.value;
+      });
+      if (matchedExtVal) firstTextSubVal = matchedExtVal;
+
+      if (firstTextSubVal) {
+        subSel.value = firstTextSubVal;
+      }
+
+      var vc = (probeData.videoCodec || '').toLowerCase();
+      var autoTranscode = !!probeData.needsTranscode;
+      if ((vc === 'hevc' || vc === 'h265') && !browserSupportsHevc()) {
+        autoTranscode = true;
+      }
+      if (autoTranscode) forceTranscode = true;
+
+      if (probeData.directPlay && !autoTranscode) {
+        isHlsMode = false;
+        video.src = directUrl;
+        setStatus(res.ffmpegReady ? 'Direct Play (0% CPU, original file).' : 'Direct Play (FFmpeg unavailable).');
+        if (firstTextSubVal) applyTextSubtitle(firstTextSubVal);
+      } else if (res.ffmpegReady) {
+        startHLS(0, 0, autoTranscode, -1);
+      } else {
+        isHlsMode = false;
+        video.src = directUrl;
+        setStatus('Direct Play (FFmpeg unavailable).');
+        if (firstTextSubVal) applyTextSubtitle(firstTextSubVal);
+      }
+    })
+    .catch(function(err){
+      isHlsMode = false;
+      audioSel.innerHTML = '<option value="0">Default Audio</option>';
+      video.src = directUrl;
+      setStatus('Probe failed (' + String(err && err.message ? err.message : err) + ') — using direct playback.');
+    });
+})();
+</script></body></html>
