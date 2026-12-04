@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/filetoofast-icon.png" alt="FileTooFast app icon" width="144" />
+  <img src="FileTooFast/FileTooFast-Windows/build/appicon.png" alt="FileTooFast app icon" width="144" />
   <h1>FileTooFast</h1>
   <p><strong>Fast local-network file transfer and browser-based video streaming.</strong></p>
   <p>Share files and folders from Windows or Android to another device on the same Wi-Fi network or hotspot.</p>
